@@ -7,6 +7,16 @@
   hanging-punctuation: first;
 }
 .prose > * + * { margin-top: 1.15em; }
+/* Justified text, newspaper style. Automatic hyphenation (in the article's language)
+   avoids wide gaps between words; it only affects display, never the text itself. */
+.prose p,
+.prose li {
+  text-align: justify;
+  hyphens: auto;
+  -webkit-hyphens: auto;
+  hyphenate-limit-chars: 7 3 3;
+  text-wrap: pretty;
+}
 .prose h2 {
   font-size: var(--step-2);
   margin-top: 2.2em;
