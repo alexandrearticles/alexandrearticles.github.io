@@ -184,7 +184,16 @@ No import line is needed: just write them in the text.
 />
 ```
 
-`src` is the path inside `src/assets/`. Add `wide` to let a figure run wider than the text.
+`src` is the path inside `src/assets/`. Add `wide` to let a figure run wider than the text, or `size="small"` for a smaller, centred one.
+
+Two figures side by side:
+
+```mdx
+<FigureRow>
+  <Figure src="..." alt="..." credit="..." licence="..." />
+  <Figure src="..." alt="..." credit="..." licence="..." />
+</FigureRow>
+```
 
 **Pull quote** (repeats a line from your article in large type):
 
@@ -238,7 +247,12 @@ Do not use manufacturer logos (Airbus, Boeing...) or the ESSEC logo.
 Accepted values for `licence`:
 
 `CC0`, `Public domain`, `CC BY 2.0`, `CC BY 3.0`, `CC BY 4.0`, `CC BY-SA 2.0`, `CC BY-SA 3.0`,
-`CC BY-SA 4.0`, `Own work`, `Used with permission`, `Other`.
+`CC BY-SA 4.0`, `Pixabay Content License`, `AI-generated`, `Own work`, `Used with permission`, `Other`.
+
+For `AI-generated`, put the tool in `credit` (for example `credit="Generated with Gemini"`).
+
+While you collect credits, a draft article may use `credit="TO FILL" licence="TO FILL"`:
+the preview (`npm run dev`) shows a red "Credit missing" tag, and publishing is refused until it is filled in.
 
 With `Other`, also add `licenceUrl: "https://..."` pointing to the licence terms.
 

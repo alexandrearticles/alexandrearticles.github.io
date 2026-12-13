@@ -47,7 +47,8 @@ const min = flightTime(entry);
   .cell { padding: 0.35rem 0.7rem 0.45rem; border-right: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft); min-width: 0; }
   @media (min-width: 40rem) { .cell { border-bottom: 0; } .cell:last-child { border-right: 0; } }
   dt { color: var(--ink-muted); font-size: 0.62rem; }
-  dd { margin: 0; font-family: var(--font-label); font-weight: 500; font-size: var(--step--1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  dd { margin: 0; font-family: var(--font-label); font-weight: 500; font-size: var(--step--1); line-height: 1.25; overflow-wrap: anywhere; }
+  dd.mono { white-space: nowrap; }
   dd.mono { font-family: var(--font-mono); }
   abbr { text-decoration: none; }
   .flight { background: var(--ink); color: var(--paper); }

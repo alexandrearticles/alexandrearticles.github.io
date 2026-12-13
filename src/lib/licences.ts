@@ -8,6 +8,8 @@ export const LICENCES = [
   'CC BY-SA 2.0',
   'CC BY-SA 3.0',
   'CC BY-SA 4.0',
+  'Pixabay Content License',
+  'AI-generated',
   'Own work',
   'Used with permission',
   'Other',
@@ -22,7 +24,11 @@ export const LICENCE_URL: Partial<Record<Licence, string>> = {
   'CC BY-SA 2.0': 'https://creativecommons.org/licenses/by-sa/2.0/',
   'CC BY-SA 3.0': 'https://creativecommons.org/licenses/by-sa/3.0/',
   'CC BY-SA 4.0': 'https://creativecommons.org/licenses/by-sa/4.0/',
+  'Pixabay Content License': 'https://pixabay.com/service/license-summary/',
 };
+
+/** Placeholder used while credits are being collected. Allowed in `npm run dev` only. */
+export const PENDING = 'TO FILL';
 
 /** Throws (and so stops the build) when an image lacks credit or licence. */
 export function assertImageRights(
@@ -33,6 +39,7 @@ export function assertImageRights(
   if (!p.alt || !p.alt.trim()) missing.push('alt');
   if (!p.credit || !p.credit.trim()) missing.push('credit');
   if (!p.licence || !p.licence.trim()) missing.push('licence');
+  if (import.meta.env.DEV && (p.credit === PENDING || p.licence === PENDING)) return;
   if (missing.length) {
     throw new Error(`[image rights] ${where}: missing ${missing.join(', ')}. Every image needs alt, credit and licence.`);
   }

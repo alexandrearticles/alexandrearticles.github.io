@@ -1,0 +1,9 @@
+---
+// <FigureRow> <Figure .../> <Figure .../> </FigureRow>
+// Two (or more) figures side by side; they stack on small screens.
+---
+<div class="figure-row"><slot /></div>
+<style>
+  .figure-row { display: grid; gap: var(--space-4); grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr)); align-items: start; }
+  .figure-row > :global(figure) { margin: 0; }
+</style>
