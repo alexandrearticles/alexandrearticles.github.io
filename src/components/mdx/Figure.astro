@@ -18,12 +18,19 @@ interface Props {
   size?: 'small';
 }
 const p = Astro.props;
+// An image whose credit is still "TO FILL" is never published: on the live site it is
+// simply left out, and it appears as soon as credit and licence are filled in.
+// In `npm run dev` it is shown with a red "Credit missing" tag.
+const pending = p.credit === PENDING || p.licence === PENDING;
+const hidden = pending && !import.meta.env.DEV;
 const where = `Figure "${typeof p.src === 'string' ? p.src : p.src?.src}" in ${Astro.url.pathname}`;
-assertImageRights(where, p);
+if (!hidden) assertImageRights(where, p);
 
 const assets = import.meta.glob<{ default: ImageMetadata }>('/src/assets/**/*.{jpg,jpeg,png,webp,avif,svg,gif}');
-let img: ImageMetadata;
-if (typeof p.src === 'string') {
+let img: ImageMetadata | undefined;
+if (hidden) {
+  img = undefined;
+} else if (typeof p.src === 'string') {
   const key = `/src/assets/${p.src.replace(/^\/?(src\/)?assets\//, '')}`;
   const loader = assets[key];
   if (!loader) throw new Error(`[Figure] ${where}: no file at ${key}. Put the image in src/assets/.`);
@@ -31,10 +38,9 @@ if (typeof p.src === 'string') {
 } else {
   img = p.src;
 }
-const pending = p.credit === PENDING || p.licence === PENDING;
 const licenceHref = p.licenceUrl ?? LICENCE_URL[p.licence as Licence];
 ---
-<figure class:list={['figure', { wide: p.wide, small: p.size === 'small' }]}>
+{img && (<figure class:list={['figure', { wide: p.wide, small: p.size === 'small' }]}>
   <Image src={img} alt={p.alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" loading="lazy" decoding="async" />
   <figcaption>
     {p.caption && <span class="caption">{p.caption}</span>}
@@ -45,7 +51,7 @@ const licenceHref = p.licenceUrl ?? LICENCE_URL[p.licence as Licence];
       {licenceHref ? <a href={licenceHref} rel="license">{p.licence}</a> : p.licence}
     </span>
   </figcaption>
-</figure>
+</figure>)}
 <style>
   .figure { margin-inline: 0; }
   .figure.small { max-width: min(100%, 24rem); margin-inline: auto; }

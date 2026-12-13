@@ -4,6 +4,7 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import { unified } from '@astrojs/markdown-remark';
 import { rehypeFrenchTypography } from './src/lib/typography.mjs';
+import pruneUnusedImages from './src/lib/prune-unused-images.mjs';
 
 // SITE_URL and BASE_PATH are set by the deploy workflow.
 // GitHub Pages project site: SITE_URL=https://<user>.github.io  BASE_PATH=/<repo>
@@ -18,6 +19,7 @@ export default defineConfig({
   output: 'static',
   integrations: [
     mdx(),
+    pruneUnusedImages(),
     // Translations are declared with hreflang tags in each page's <head>.
     // The root redirect page and the 404 page are left out of the sitemap.
     sitemap({

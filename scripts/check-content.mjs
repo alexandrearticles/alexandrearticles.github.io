@@ -9,6 +9,7 @@ const files = readdirSync(dir, { recursive: true })
   .filter((f) => /\.(md|mdx)$/.test(f) && !f.split('/').pop().startsWith('_'));
 
 const errors = [];
+const warnings = [];
 const ids = new Set(files.map((f) => f.replace(/\.(md|mdx)$/, '').toLowerCase()));
 
 for (const f of files) {
@@ -28,7 +29,13 @@ for (const f of files) {
     }
   });
   const isDraft = /^draft:\s*true\b/m.test(text);
-  if (!isDraft && /TO FILL/.test(text)) {
+  // Figures waiting for a credit are allowed: they are left out of the live site.
+  const pendingFigures = [...text.matchAll(/<Figure\s+src="([^"]+)"[^>]*?credit="TO FILL"/gs)].map((m) => m[1]);
+  if (pendingFigures.length) {
+    warnings.push(`${f}  ${pendingFigures.length} image(s) hidden until credit and licence are filled in:\n      ${pendingFigures.join('\n      ')}`);
+  }
+  const withoutPendingFigures = text.replace(/credit="TO FILL"|licence="TO FILL"/g, '');
+  if (!isDraft && /TO FILL/.test(withoutPendingFigures)) {
     errors.push(`${f}  still contains "TO FILL". Complete those fields, or set draft: true.`);
   }
   if (/^aiUse:\s*["']?\s*["']?\s*$/m.test(text)) {
@@ -44,4 +51,5 @@ if (errors.length) {
   console.error('\nContent check failed:\n' + errors.map((e) => '  ' + e).join('\n') + '\n');
   process.exit(1);
 }
+if (warnings.length) console.log('\nNote:\n' + warnings.map((w) => '  ' + w).join('\n') + '\n');
 console.log(`Content check passed (${files.length} article files).`);
