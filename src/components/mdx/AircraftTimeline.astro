@@ -1,0 +1,118 @@
+---
+// <AircraftTimeline data="sample" />  reads src/data/timelines/sample.json
+// or <AircraftTimeline items={[{ name, year, length, wingspan, note }]} />
+// Every silhouette is drawn on the same metres-to-pixels scale, so sizes compare directly.
+// Hover, keyboard focus or a tap reveals the note. No JavaScript needed.
+import { t, type Lang } from '../../i18n/ui';
+import { langFromPath } from '../../lib/urls';
+
+interface Item { name: string; year: number | string; length: number; wingspan: number; note?: string }
+interface Props { data?: string; items?: Item[]; caption?: string; lang?: Lang }
+
+const lang = Astro.props.lang ?? langFromPath(Astro.url.pathname);
+let items: Item[] = Astro.props.items ?? [];
+if (Astro.props.data) {
+  const files = import.meta.glob<{ default: { items: Item[] } }>('/src/data/timelines/*.json');
+  const loader = files[`/src/data/timelines/${Astro.props.data}.json`];
+  if (!loader) throw new Error(`[AircraftTimeline] no file src/data/timelines/${Astro.props.data}.json`);
+  items = (await loader()).default.items;
+}
+if (!items.length) throw new Error('[AircraftTimeline] no items given.');
+for (const it of items) {
+  if (!it.name || !(it.length > 0) || !(it.wingspan > 0)) {
+    throw new Error(`[AircraftTimeline] item "${it.name ?? '?'}" needs name, length and wingspan (metres).`);
+  }
+}
+const maxDim = Math.max(...items.flatMap((i) => [i.length, i.wingspan]));
+// Largest aircraft is 9rem tall/wide; everything else scales from that.
+const remPerMetre = 9 / maxDim;
+const scaleBar = [5, 10, 20, 25, 50].reverse().find((m) => m <= maxDim / 2) ?? 5;
+const fmt = (n: number) => n.toLocaleString(lang === 'fr' ? 'fr-FR' : 'en-GB');
+const uid = `tl-${Math.random().toString(36).slice(2, 8)}`;
+---
+<figure class="timeline wide" aria-labelledby={`${uid}-cap`}>
+  <p class="readout label" aria-hidden="true">{t(lang, 'timeline.hint')}</p>
+  <div class="track" role="list">
+    {items.map((it, i) => (
+      <div class="item" role="listitem">
+        <button type="button" class="hit" aria-describedby={`${uid}-n${i}`}>
+          <span class="plane" style={`width:${(it.wingspan * remPerMetre).toFixed(2)}rem;height:${(it.length * remPerMetre).toFixed(2)}rem`}>
+            <svg viewBox="14 30 372 338" preserveAspectRatio="none" aria-hidden="true">
+              <g fill="currentColor">
+                <path d="M212 158 L384 240 L386 252 L374 254 L330 248 L212 222 Z" />
+                <path d="M188 158 L16 240 L14 252 L26 254 L70 248 L188 222 Z" />
+                <path d="M211 306 L284 343 L285 354 L211 340 Z" />
+                <path d="M189 306 L116 343 L115 354 L189 340 Z" />
+                <path d="M200 30 C210 30 214 52 214 84 L214 322 C214 342 208 360 200 368 C192 360 186 342 186 322 L186 84 C186 52 190 30 200 30 Z" />
+              </g>
+            </svg>
+          </span>
+          <span class="name">{it.name}</span>
+          <span class="year mono">{it.year}</span>
+        </button>
+        <div class="note" id={`${uid}-n${i}`}>
+          <p class="dims mono">{t(lang, 'timeline.length')} {fmt(it.length)} m / {t(lang, 'timeline.span')} {fmt(it.wingspan)} m</p>
+          {it.note && <p>{it.note}</p>}
+        </div>
+      </div>
+    ))}
+  </div>
+  <div class="axis" aria-hidden="true"></div>
+  <figcaption id={`${uid}-cap`}>
+    <span class="cap">{Astro.props.caption ?? t(lang, 'timeline.label')}</span>
+    <span class="scale label">
+      {t(lang, 'timeline.scale')}
+      <span class="bar" style={`width:${(scaleBar * remPerMetre).toFixed(2)}rem`}></span>
+      <span class="unit mono">{scaleBar} m</span>
+    </span>
+  </figcaption>
+</figure>
+
+<style>
+  .timeline {
+    --readout: 6.5rem;
+    position: relative;
+    margin-block: 2.4em; border-top: 4px double var(--rule); border-bottom: 1px solid var(--rule);
+    padding-top: calc(var(--readout) + var(--space-4));
+  }
+  .readout, .note {
+    position: absolute; top: var(--space-4); left: 0; right: 0; height: var(--readout);
+    border: 1px solid var(--rule-soft); background: var(--paper-raised);
+    padding: var(--space-3) var(--space-4);
+  }
+  .readout { display: grid; place-items: center; text-align: center; color: var(--ink-muted); font-weight: 500; letter-spacing: 0.08em; }
+  .track {
+    display: flex; align-items: flex-end; justify-content: space-around; gap: var(--space-5);
+    overflow-x: auto; padding: var(--space-2) var(--space-2) 0;
+    background-image: linear-gradient(var(--grid) 1px, transparent 1px), linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size: 1.5rem 1.5rem;
+    min-height: 15rem;
+    scroll-snap-type: x proximity;
+  }
+  .item { scroll-snap-align: center; }
+  .item { flex: 0 0 auto; display: flex; flex-direction: column; align-items: center; }
+  .hit {
+    display: flex; flex-direction: column; align-items: center; gap: var(--space-2);
+    background: none; border: 0; padding: var(--space-2); color: var(--ink); cursor: pointer; font: inherit;
+  }
+  .plane { display: block; color: var(--ink); transition: color 0.15s ease; }
+  .plane svg { width: 100%; height: 100%; }
+  .name { font-family: var(--font-label); font-weight: 600; font-size: var(--step--1); letter-spacing: 0.04em; text-align: center; max-width: 9rem; line-height: 1.25; }
+  .year { font-size: var(--step--2); background: var(--ink); color: var(--paper); padding: 0.1em 0.5em; }
+  .hit:hover .plane, .hit:focus-visible .plane { color: var(--signal); }
+  .note {
+    z-index: 2; overflow-y: auto;
+    border: var(--rule-w) solid var(--rule);
+    font-size: var(--step--1); line-height: 1.45;
+    opacity: 0; visibility: hidden; transition: opacity 0.15s ease;
+  }
+  .note p + p { margin-top: 0.4em; }
+  .dims { font-size: var(--step--2); color: var(--ink-muted); }
+  .item:hover .note, .item:focus-within .note { opacity: 1; visibility: visible; }
+  .axis { height: 0; border-top: var(--rule-w) solid var(--rule); }
+  figcaption { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-5); align-items: center; justify-content: space-between; padding-block: var(--space-3); }
+  .cap { font-size: var(--step--1); }
+  .scale { display: inline-flex; align-items: center; gap: 0.6em; }
+  .unit { text-transform: none; letter-spacing: 0; font-weight: 400; }
+  .bar { display: inline-block; height: 0.45rem; border: 1.5px solid var(--ink); border-top: 0; }
+</style>

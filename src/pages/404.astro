@@ -1,0 +1,20 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { t } from '../i18n/ui';
+import { home } from '../lib/urls';
+---
+<BaseLayout lang="fr" title={t('fr', '404.title')} description={t('fr', '404.text')} noindex>
+  <div class="wrap lost">
+    <p class="code mono" aria-hidden="true">404 / SQUAWK 7600</p>
+    <h1>{t('fr', '404.title')}</h1>
+    <p>{t('fr', '404.text')} <a href={home('fr')}>{t('fr', 'nav.home')}</a></p>
+    <h2 lang="en">{t('en', '404.title')}</h2>
+    <p lang="en">{t('en', '404.text')} <a href={home('en')}>{t('en', 'nav.home')}</a></p>
+  </div>
+</BaseLayout>
+<style>
+  .lost { max-width: var(--measure); padding-block: var(--space-8); }
+  .code { color: var(--signal); font-size: var(--step--1); letter-spacing: 0.1em; }
+  h1 { font-size: var(--step-4); margin: var(--space-3) 0 var(--space-4); }
+  h2 { font-size: var(--step-2); margin: var(--space-7) 0 var(--space-3); }
+</style>

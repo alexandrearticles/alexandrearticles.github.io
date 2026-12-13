@@ -1,0 +1,30 @@
+---
+// Methodology and AI use. Text comes from the article's aiUse field, or from the slot.
+import { t, type Lang } from '../../i18n/ui';
+import { langFromPath } from '../../lib/urls';
+interface Props { lang?: Lang; text?: string }
+const { text } = Astro.props;
+const lang = Astro.props.lang ?? langFromPath(Astro.url.pathname);
+const paragraphs = text ? text.split(/\n\s*\n/) : [];
+---
+<section class="ai-box" aria-labelledby="ai-box-title">
+  <h2 id="ai-box-title" class="label">{t(lang, 'article.aiUse')}</h2>
+  <div class="body">
+    {paragraphs.map((para) => <p>{para}</p>)}
+    <slot />
+  </div>
+</section>
+<style>
+  .ai-box {
+    border: var(--rule-w) dashed var(--rule);
+    padding: var(--space-4) var(--space-5) var(--space-5);
+    background: var(--paper-raised);
+  }
+  h2 {
+    font-family: var(--font-label); font-size: var(--step--2);
+    display: inline-block; background: var(--paper); padding: 0 0.5em; margin: calc(-1 * var(--space-4) - 0.7em) 0 var(--space-2) -0.5em;
+    position: relative; top: -0.1em;
+  }
+  .body { font-size: var(--step--1); line-height: 1.6; white-space: pre-line; }
+  .body p + p { margin-top: 0.7em; }
+</style>

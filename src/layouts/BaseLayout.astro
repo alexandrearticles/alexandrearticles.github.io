@@ -1,0 +1,82 @@
+---
+import '@fontsource-variable/fraunces/opsz.css';
+import '@fontsource-variable/source-serif-4/opsz.css';
+import '@fontsource-variable/source-serif-4/opsz-italic.css';
+import '@fontsource/ibm-plex-mono/400.css';
+import '@fontsource/ibm-plex-mono/500.css';
+import '@fontsource/ibm-plex-sans-condensed/500.css';
+import '@fontsource/ibm-plex-sans-condensed/600.css';
+import '../styles/tokens.css';
+import '../styles/base.css';
+import '../styles/print.css';
+import Masthead from '../components/Masthead.astro';
+import Footer from '../components/Footer.astro';
+import { SITE } from '../site.config';
+import { t, type Lang, LOCALE } from '../i18n/ui';
+import { url } from '../lib/urls';
+
+interface Props {
+  lang: Lang;
+  title?: string;
+  description: string;
+  /** Equivalent page in each language, used for hreflang and the FR/EN switch. */
+  alternates?: Partial<Record<Lang, string>>;
+  compact?: boolean;
+  ogType?: 'website' | 'article';
+  ogImage?: string;
+  noindex?: boolean;
+}
+const { lang, title, description, alternates = {}, compact = false, ogType = 'website', noindex = false } = Astro.props;
+const ogImage = Astro.props.ogImage ?? url(`og/${lang}/site.png`);
+const fullTitle = title ? `${title} | ${SITE.name}` : SITE.name;
+const canonical = new URL(Astro.url.pathname, Astro.site);
+const abs = (p: string) => new URL(p, Astro.site).href;
+---
+<!doctype html>
+<html lang={lang}>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    <meta name="author" content={SITE.author} />
+    <link rel="canonical" href={canonical.href} />
+    {Object.entries(alternates).map(([l, href]) => <link rel="alternate" hreflang={l} href={abs(href!)} />)}
+    {alternates.fr && alternates.en && <link rel="alternate" hreflang="x-default" href={abs(alternates.fr)} />}
+    {noindex && <meta name="robots" content="noindex" />}
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.name} (${lang.toUpperCase()})`} href={url(`${lang}/rss.xml`)} />
+    <meta name="theme-color" content="#f6f2e9" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#0e1524" media="(prefers-color-scheme: dark)" />
+    <meta property="og:site_name" content={SITE.name} />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title ?? SITE.name} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical.href} />
+    <meta property="og:locale" content={LOCALE[lang].replace('-', '_')} />
+    {ogImage && <meta property="og:image" content={abs(ogImage)} />}
+    {ogImage && <meta property="og:image:width" content="1200" />}
+    {ogImage && <meta property="og:image:height" content="630" />}
+    {ogImage && <meta property="og:image:alt" content={title ?? SITE.name} />}
+    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
+    <meta name="twitter:title" content={title ?? SITE.name} />
+    <meta name="twitter:description" content={description} />
+    {ogImage && <meta name="twitter:image" content={abs(ogImage)} />}
+    <slot name="head" />
+    <script is:inline>
+      // Apply the saved theme before first paint to avoid a flash.
+      try {
+        var th = localStorage.getItem('theme');
+        if (th === 'night' || th === 'day') document.documentElement.dataset.theme = th;
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">{t(lang, 'nav.skip')}</a>
+    <Masthead lang={lang} alternates={alternates} compact={compact} />
+    <main id="main" tabindex="-1">
+      <slot />
+    </main>
+    <Footer lang={lang} />
+  </body>
+</html>

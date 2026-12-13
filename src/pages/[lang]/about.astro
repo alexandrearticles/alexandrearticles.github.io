@@ -1,0 +1,26 @@
+---
+import { getEntry, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { LANGS, type Lang } from '../../i18n/ui';
+import { about } from '../../lib/urls';
+import '../../styles/prose.css';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const page = await getEntry('pages', `about-${lang}`);
+if (!page) throw new Error(`Missing src/content/pages/about-${lang}.md`);
+const { Content } = await render(page);
+const alternates = Object.fromEntries(LANGS.map((l) => [l, about(l)]));
+---
+<BaseLayout lang={lang} title={page.data.title} description={page.data.description} alternates={alternates}>
+  <div class="wrap about">
+    <h1>{page.data.title}</h1>
+    <div class="prose"><Content /></div>
+  </div>
+</BaseLayout>
+<style>
+  .about { padding-top: var(--space-6); }
+  h1 { max-width: var(--measure); margin: 0 auto var(--space-6); font-size: var(--step-4); }
+</style>

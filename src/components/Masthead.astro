@@ -1,0 +1,116 @@
+---
+import { SITE } from '../site.config';
+import { t, LANGS, type Lang } from '../i18n/ui';
+import { home, archive, about } from '../lib/urls';
+import { getArticles, formatDate } from '../lib/articles';
+import ThemeToggle from './ThemeToggle.astro';
+
+interface Props { lang: Lang; alternates: Partial<Record<Lang, string>>; compact?: boolean }
+const { lang, alternates, compact = false } = Astro.props;
+
+// The edition date is the date of the latest published piece in this language.
+const latest = (await getArticles()).find((a) => a.data.lang === lang);
+const editionDate = latest ? formatDate(latest.data.date, lang) : null;
+const path = Astro.url.pathname;
+const nav = [
+  { href: home(lang), label: t(lang, 'nav.home') },
+  { href: archive(lang), label: t(lang, 'nav.archive') },
+  { href: about(lang), label: t(lang, 'nav.about') },
+];
+---
+<header class:list={['masthead', { compact }]}>
+  <div class="wrap">
+    <div class="ear mono">
+      <span class="station" aria-hidden="true">{SITE.station.icao} <span class="coords">{SITE.station.coords}</span></span>
+      {editionDate && <span class="edition">{t(lang, 'edition')} {editionDate}</span>}
+      <nav class="langs" aria-label={t(lang, 'nav.lang')}>
+        {LANGS.map((l) => (
+          <a
+            href={alternates[l] ?? home(l)}
+            hreflang={l}
+            lang={l}
+            aria-current={l === lang ? 'true' : undefined}
+          >{l.toUpperCase()}</a>
+        ))}
+      </nav>
+    </div>
+    <hr class="rule-double" />
+    <a class="nameplate" href={home(lang)}>{SITE.name}</a>
+    {!compact && (
+      <p class="tagline">
+        <span>{t(lang, 'site.tagline')}</span>
+        <span class="sep" aria-hidden="true">/</span>
+        <span>{t(lang, 'site.by')} {SITE.author}</span>
+      </p>
+    )}
+    <hr class="rule-double" />
+    <div class="navbar">
+      <nav aria-label={t(lang, 'nav.main')}>
+        <ul>
+          {nav.map((n) => (
+            <li><a href={n.href} aria-current={path === n.href ? 'page' : undefined}>{n.label}</a></li>
+          ))}
+        </ul>
+      </nav>
+      <ThemeToggle lang={lang} />
+    </div>
+    <hr class="rule" />
+  </div>
+</header>
+
+<style>
+  .masthead { padding-top: var(--space-3); }
+  .ear {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: var(--space-2) var(--space-4);
+    font-size: var(--step--2);
+    color: var(--ink-muted);
+    padding-bottom: var(--space-2);
+  }
+  .coords { margin-left: 0.6em; }
+  .edition { text-transform: uppercase; letter-spacing: 0.06em; }
+  .langs { display: flex; gap: 0; border: 1px solid var(--rule); }
+  .langs a {
+    padding: 0.2em 0.65em; text-decoration: none; color: var(--ink);
+    min-width: 2.75rem; min-height: 1.9rem; display: inline-grid; place-items: center;
+  }
+  .langs a[aria-current] { background: var(--ink); color: var(--paper); }
+  .nameplate {
+    display: block;
+    text-align: center;
+    font-family: var(--font-display);
+    font-size: clamp(2rem, 9.5vw, 6rem);
+    white-space: nowrap;
+    font-weight: 700;
+    font-variation-settings: 'opsz' 144;
+    letter-spacing: -0.02em;
+    line-height: 1;
+    text-decoration: none;
+    padding: var(--space-4) 0 var(--space-3);
+  }
+  .tagline {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: 0 0.8em;
+    font-family: var(--font-label); font-weight: 500;
+    font-size: var(--step--1); letter-spacing: 0.14em; text-transform: uppercase;
+    padding-bottom: var(--space-3);
+    text-align: center;
+  }
+  @media (max-width: 30rem) {
+    .tagline { flex-direction: column; letter-spacing: 0.1em; }
+    .tagline .sep { display: none; }
+  }
+  .sep { color: var(--signal); }
+  .navbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-1); }
+  .navbar ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 clamp(0.9rem, 3vw, 1.5rem); margin: 0; padding: 0; }
+  .navbar a {
+    display: inline-block; padding-block: var(--space-2);
+    font-family: var(--font-label); font-weight: 600; font-size: var(--step--1);
+    letter-spacing: 0.12em; text-transform: uppercase; text-decoration: none;
+  }
+  .navbar a:hover { text-decoration: underline; }
+  .navbar a[aria-current='page'] { text-decoration: underline; text-decoration-color: var(--signal); text-decoration-thickness: 3px; text-underline-offset: 0.4em; }
+  .compact .nameplate { font-size: var(--step-3); padding: var(--space-2) 0; }
+  @media (max-width: 40rem) {
+    .station { display: none; }
+  }
+</style>

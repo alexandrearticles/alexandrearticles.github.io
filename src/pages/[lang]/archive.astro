@@ -1,0 +1,140 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import DeparturesBoard from '../../components/DeparturesBoard.astro';
+import { t, LANGS, SEGMENTS, FORMATS, type Lang } from '../../i18n/ui';
+import { getArticles } from '../../lib/articles';
+import { archive } from '../../lib/urls';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const all = await getArticles();
+const alternates = Object.fromEntries(LANGS.map((l) => [l, archive(l)]));
+// Only offer filter values that at least one article uses.
+const used = <K extends 'segment' | 'format' | 'lang'>(k: K) => new Set(all.map((a) => a.data[k] as string));
+const facets = [
+  { name: 'segment', legend: t(lang, 'archive.segment'), all: t(lang, 'archive.all'),
+    options: SEGMENTS.filter((v) => used('segment').has(v)).map((v) => ({ v, label: t(lang, `segment.${v}`) })) },
+  { name: 'lang', legend: t(lang, 'archive.lang'), all: t(lang, 'archive.allLangs'),
+    options: LANGS.filter((v) => used('lang').has(v)).map((v) => ({ v, label: v.toUpperCase(), title: t(lang, `lang.${v}`) })) },
+  { name: 'format', legend: t(lang, 'archive.format'), all: t(lang, 'archive.all'),
+    options: FORMATS.filter((v) => used('format').has(v)).map((v) => ({ v, label: t(lang, `format.${v}`) })) },
+];
+---
+<BaseLayout lang={lang} title={t(lang, 'archive.title')} description={`${t(lang, 'archive.title')}: ${t(lang, 'site.tagline')}`} alternates={alternates}>
+  <div class="wrap archive">
+    <div class="section-flag">
+      <h1>{t(lang, 'archive.title')}</h1>
+      <p>{all.length} {new Intl.PluralRules(lang).select(all.length) === 'one' ? t(lang, 'archive.one') : t(lang, 'archive.many')}</p>
+    </div>
+
+    <form class="panel" data-filters hidden aria-label={t(lang, 'archive.filters')} onsubmit="return false">
+      <div class="search">
+        <label class="label" for="q">{t(lang, 'archive.search')}</label>
+        <input id="q" name="q" type="search" autocomplete="off" spellcheck="false" placeholder={t(lang, 'archive.searchHint')} />
+      </div>
+      {facets.map((f) => (
+        <fieldset>
+          <legend class="label">{f.legend}</legend>
+          <div class="seg">
+            <label><input type="radio" name={f.name} value="" checked /><span>{f.all}</span></label>
+            {f.options.map((o) => (
+              <label title={'title' in o ? o.title : undefined}><input type="radio" name={f.name} value={o.v} /><span>{o.label}</span></label>
+            ))}
+          </div>
+        </fieldset>
+      ))}
+      <div class="status">
+        <p class="count mono" role="status" aria-live="polite" data-count
+           data-one={t(lang, 'archive.one')} data-many={t(lang, 'archive.many')}></p>
+        <button type="reset" class="reset label">{t(lang, 'archive.reset')}</button>
+      </div>
+    </form>
+
+    <DeparturesBoard items={all} all={all} uiLang={lang} />
+    <p class="none" data-none hidden>{t(lang, 'archive.none')}</p>
+  </div>
+</BaseLayout>
+
+<script>
+  const form = document.querySelector<HTMLFormElement>('[data-filters]');
+  const rows = [...document.querySelectorAll<HTMLElement>('.rows > .row')];
+  const count = document.querySelector<HTMLElement>('[data-count]');
+  const none = document.querySelector<HTMLElement>('[data-none]');
+  const fold = (x: string) => x.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+
+  if (form && count && none) {
+    form.hidden = false; // the filters need JavaScript; without it the full list stays visible
+    const keys = ['segment', 'lang', 'format'] as const;
+    const plural = new Intl.PluralRules(document.documentElement.lang); // French: 0 and 1 are singular
+
+    // Restore filters from the address bar, e.g. ?segment=defence&q=rafale
+    const params = new URLSearchParams(location.search);
+    for (const k of keys) {
+      const v = params.get(k);
+      const input = v && form.querySelector<HTMLInputElement>(`input[name="${k}"][value="${CSS.escape(v)}"]`);
+      if (input) input.checked = true;
+    }
+    (form.elements.namedItem('q') as HTMLInputElement).value = params.get('q') ?? '';
+
+    const apply = () => {
+      const data = new FormData(form);
+      const q = fold(String(data.get('q') ?? ''));
+      const terms = q.split(/\s+/).filter(Boolean);
+      let n = 0;
+      for (const row of rows) {
+        const ok =
+          keys.every((k) => !data.get(k) || row.dataset[k] === data.get(k)) &&
+          terms.every((term) => (row.dataset.search ?? '').includes(term));
+        row.hidden = !ok;
+        if (ok) n++;
+      }
+      count.textContent = `${n} ${plural.select(n) === 'one' ? count.dataset.one : count.dataset.many}`;
+      none.hidden = n > 0;
+      const next = new URLSearchParams();
+      for (const k of keys) if (data.get(k)) next.set(k, String(data.get(k)));
+      if (q) next.set('q', String(data.get('q')));
+      const qs = next.toString();
+      history.replaceState(null, '', qs ? `?${qs}` : location.pathname);
+    };
+    form.addEventListener('input', apply);
+    form.addEventListener('reset', () => setTimeout(apply));
+    apply();
+  }
+</script>
+
+<style>
+  .archive { padding-top: var(--space-6); }
+  .section-flag h1 { font-family: var(--font-label); font-size: var(--step--1); font-weight: 600; letter-spacing: 0.16em; text-transform: uppercase; }
+  .panel {
+    display: grid; gap: var(--space-4) var(--space-5);
+    border: var(--rule-w) solid var(--rule); background: var(--paper-raised);
+    padding: var(--space-4) var(--space-5); margin-bottom: var(--space-5);
+  }
+  @media (min-width: 60rem) { .panel { grid-template-columns: minmax(14rem, 1fr) auto auto; } .search, .status { grid-column: 1 / -1; } }
+  .search { display: grid; gap: var(--space-1); }
+  .search input {
+    font: inherit; font-family: var(--font-mono); font-size: var(--step--1);
+    color: var(--ink); background: var(--paper);
+    border: 1px solid var(--rule); border-radius: 0; padding: 0.55em 0.75em; width: 100%;
+  }
+  .search input::placeholder { color: var(--ink-muted); }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { padding: 0; margin-bottom: var(--space-1); }
+  .seg { display: flex; flex-wrap: wrap; border: 1px solid var(--rule); width: fit-content; max-width: 100%; }
+  .seg label { position: relative; cursor: pointer; }
+  .seg label + label span { border-left: 1px solid var(--rule); }
+  .seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .seg span {
+    display: inline-flex; align-items: center; min-height: 2.4rem; padding: 0 0.85em;
+    font-family: var(--font-label); font-weight: 500; font-size: var(--step--1);
+  }
+  .seg input:checked + span { background: var(--ink); color: var(--paper); }
+  .seg input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: -3px; }
+  .status { display: flex; justify-content: space-between; align-items: center; gap: var(--space-4); border-top: 1px solid var(--rule-soft); padding-top: var(--space-3); }
+  .count { font-size: var(--step--1); }
+  .reset { background: none; border: 0; color: var(--ink); text-decoration: underline; cursor: pointer; padding: 0.5em 0; }
+  .none { padding: var(--space-6) 0; text-align: center; font-family: var(--font-display); font-style: italic; }
+  :global(.row[hidden]) { display: none !important; }
+</style>

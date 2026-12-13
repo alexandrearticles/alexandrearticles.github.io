@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" width="1600" height="900">
+  <rect width="1600" height="900" fill="#ece5d6"/>
+  <g stroke="#c9c0ad" stroke-width="1">
+    <path d="M0 150H1600M0 300H1600M0 450H1600M0 600H1600M0 750H1600"/>
+    <path d="M200 0V900M400 0V900M600 0V900M800 0V900M1000 0V900M1200 0V900M1400 0V900"/>
+  </g>
+  <path d="M120 780 C420 700 520 420 800 380 S1260 200 1480 120" fill="none" stroke="#13213c" stroke-width="4" stroke-dasharray="18 14"/>
+  <g fill="#f6f2e9" stroke="#13213c" stroke-width="4">
+    <path d="M800 360 L820 380 L800 400 L780 380Z"/>
+    <path d="M1480 100 L1500 120 L1480 140 L1460 120Z"/>
+  </g>
+  <rect x="96" y="756" width="48" height="48" fill="#b93a0b"/>
+  <g font-family="monospace" font-size="34" fill="#13213c" letter-spacing="4">
+    <text x="830" y="430">SAMPLE</text>
+    <text x="1300" y="180">DELETE ME</text>
+  </g>
+</svg>

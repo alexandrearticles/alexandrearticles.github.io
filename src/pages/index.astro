@@ -1,0 +1,20 @@
+---
+// The root address sends visitors to the French front page.
+import { url } from '../lib/urls';
+import { SITE } from '../site.config';
+const target = url('fr/');
+---
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{SITE.name}</title>
+    <meta http-equiv="refresh" content={`0; url=${target}`} />
+    <link rel="canonical" href={new URL(target, Astro.site).href} />
+    <meta name="robots" content="noindex" />
+  </head>
+  <body>
+    <p><a href={target}>Français</a> / <a href={url('en/')} lang="en">English</a></p>
+  </body>
+</html>

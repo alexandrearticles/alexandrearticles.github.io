@@ -1,0 +1,5 @@
+---
+// Replaces Markdown images (![]()) in MDX: they cannot carry credit and licence.
+const { src } = Astro.props as { src?: string };
+throw new Error(`[image rights] Markdown image "${src}" in ${Astro.url.pathname}. Use <Figure> with credit and licence instead.`);
+---

@@ -1,0 +1,154 @@
+---
+// Home article list styled as an airport departures board.
+import { t, type Lang } from '../i18n/ui';
+import type { Article } from '../lib/articles';
+import { flightNumber, flightTime, formatFlightTime, formatDate, isoDate } from '../lib/articles';
+import { articleUrl } from '../lib/urls';
+import { display } from '../lib/text';
+
+interface Props { items: Article[]; all: Article[]; uiLang: Lang; newestId?: string }
+const { items, all, uiLang, newestId } = Astro.props;
+// Lower-case, accent-free text used by the archive search.
+const fold = (x: string) => x.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+const searchText = (a: Article) => fold([a.data.title, a.data.subtitle ?? '', a.data.summary].join(' '));
+---
+<div class="board" data-board>
+  <div class="head label" aria-hidden="true">
+    <span>{t(uiLang, 'board.date')}</span>
+    <span>{t(uiLang, 'board.flight')}</span>
+    <span>{t(uiLang, 'board.destination')}</span>
+    <span>{t(uiLang, 'board.format')}</span>
+    <span>{t(uiLang, 'board.lang')}</span>
+    <span class="r">{t(uiLang, 'board.time')}</span>
+  </div>
+  <ol class="rows">
+    {items.map((a, i) => {
+      const min = flightTime(a);
+      return (
+        <li
+          class="row"
+          style={`--i:${i}`}
+          data-segment={a.data.segment}
+          data-lang={a.data.lang}
+          data-format={a.data.format}
+          data-search={searchText(a)}
+        >
+          <span class="date mono">
+            <span class="visually-hidden">{t(uiLang, 'board.date')} </span>
+            <time class="flap" datetime={isoDate(a.data.date)}>{formatDate(a.data.date, uiLang, 'short')}</time>
+          </span>
+          <span class="flight mono">
+            <span class="visually-hidden">{t(uiLang, 'board.flight')} </span><span class="flap">{flightNumber(a, all)}</span>
+          </span>
+          <span class="title">
+            <a href={articleUrl(a.data.lang, a.id)} hreflang={a.data.lang} lang={a.data.lang}>{display(a.data.title, a.data.lang)}</a>
+            {a.id === newestId && <span class="tag-signal">{t(uiLang, 'board.new')}</span>}
+            <span class="summary" lang={a.data.lang}>{display(a.data.summary, a.data.lang)}</span>
+          </span>
+          <span class="format label">
+            <span class="visually-hidden">{t(uiLang, 'board.format')} </span>{t(uiLang, `format.${a.data.format}`)}
+          </span>
+          <span class="lang mono">
+            <span class="visually-hidden">{t(uiLang, 'board.lang')} </span><span class="flap">{a.data.lang.toUpperCase()}</span>
+          </span>
+          <span class="time mono r">
+            <span class="visually-hidden">{t(uiLang, 'board.time')} {min} {t(uiLang, 'strip.min')}</span>
+            <span class="flap" aria-hidden="true">{formatFlightTime(min)}</span>
+          </span>
+        </li>
+      );
+    })}
+  </ol>
+</div>
+<script>
+  // Split-flap effect: an aria-hidden overlay cycles through characters, then settles
+  // on the real text, which stays in the page for screen readers the whole time.
+  const CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function flap(el: HTMLElement, delay: number) {
+    const target = el.textContent ?? '';
+    const overlay = document.createElement('span');
+    overlay.className = 'flap-overlay';
+    overlay.setAttribute('aria-hidden', 'true');
+    el.classList.add('is-flapping');
+    el.appendChild(overlay);
+    const settleAt = target.split('').map((_, i) => 6 + i * 2 + Math.floor(Math.random() * 4));
+    let tick = 0;
+    const step = () => {
+      overlay.textContent = target
+        .split('')
+        .map((ch, i) => (/[A-Z0-9]/i.test(ch) && tick < settleAt[i] ? CHARS[(Math.random() * CHARS.length) | 0] : ch))
+        .join('');
+      tick++;
+      if (tick <= Math.max(...settleAt)) setTimeout(step, 42);
+      else {
+        overlay.remove();
+        el.classList.remove('is-flapping');
+      }
+    };
+    setTimeout(step, delay);
+  }
+
+  if (!reduce) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        io.unobserve(e.target);
+        e.target.querySelectorAll<HTMLElement>('.row').forEach((row, r) => {
+          row.querySelectorAll<HTMLElement>('.flap').forEach((el, c) => flap(el, r * 90 + c * 40));
+        });
+      }
+    }, { threshold: 0.15 });
+    document.querySelectorAll('[data-board]').forEach((b) => io.observe(b));
+  }
+</script>
+
+<style>
+  .board { border: var(--rule-w) solid var(--rule); background: var(--paper-raised); }
+  .head, .row {
+    display: grid;
+    grid-template-columns: 6.5rem 5.5rem minmax(0, 1fr) 6.5rem 4rem 6.5rem;
+    gap: var(--space-4);
+    padding: var(--space-3) var(--space-4);
+    align-items: baseline;
+  }
+  .head { background: var(--ink); color: var(--paper); padding-block: var(--space-2); }
+  .rows { list-style: none; margin: 0; padding: 0; }
+  .row + .row { border-top: 1px solid var(--rule-soft); }
+  .row:hover { background: var(--paper); }
+  .mono { font-size: var(--step--1); }
+  .r { text-align: right; }
+  .flap { position: relative; display: inline-block; white-space: pre; }
+  .flap.is-flapping { color: transparent; }
+  .flap :global(.flap-overlay) {
+    position: absolute; inset: 0;
+    color: var(--ink);
+    white-space: pre;
+    text-align: inherit;
+    background: linear-gradient(to bottom, transparent 49%, var(--rule-soft) 49%, var(--rule-soft) 51%, transparent 51%);
+  }
+  .flight { font-weight: 500; }
+  .title a {
+    font-family: var(--font-display); font-weight: 600; font-size: var(--step-1);
+    line-height: 1.2; text-decoration: none;
+  }
+  .title a:hover { text-decoration: underline; }
+  .tag-signal { margin-left: 0.5em; vertical-align: 0.25em; }
+  .summary { display: block; margin-top: 0.3em; color: var(--ink-muted); font-size: var(--step--1); line-height: 1.45; }
+  .format { color: var(--ink-muted); }
+  @media (max-width: 52rem) {
+    .head { display: none; }
+    .row {
+      grid-template-columns: auto auto 1fr auto;
+      grid-template-areas: 'flight date lang time' 'title title title title' 'format format format format';
+      gap: var(--space-1) var(--space-3);
+    }
+    .flight { grid-area: flight; }
+    .date { grid-area: date; color: var(--ink-muted); }
+    .lang { grid-area: lang; justify-self: end; }
+    .time { grid-area: time; }
+    .title { grid-area: title; margin-top: var(--space-1); }
+    .format { grid-area: format; }
+  }
+</style>

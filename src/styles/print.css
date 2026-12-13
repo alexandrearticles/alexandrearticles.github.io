@@ -1,0 +1,22 @@
+/* Clean PDF export of articles (File > Print > Save as PDF). */
+@media print {
+  :root { --paper: #fff; --ink: #000; --ink-muted: #333; --rule: #000; --signal: #000; --signal-ink: #fff; }
+  @page { margin: 18mm 16mm; }
+  body { font-size: 10.5pt; line-height: 1.5; background: #fff; }
+  .skip-link, .navbar, .ear .langs, .theme-toggle, .no-print, .flightdeck, .hero-chart { display: none !important; }
+  .masthead .nameplate { font-size: 20pt; padding: 0 0 4pt; }
+  .masthead .tagline { display: none; }
+  .prose, .article-head, .bottom-line, .article-foot { max-width: none !important; }
+  .translation, .back { display: none !important; }
+  .strip { grid-template-columns: repeat(6, auto) !important; }
+  .strip dd { white-space: normal !important; overflow: visible !important; }
+  .article { padding-top: 6pt !important; }
+  .article h1 { font-size: 26pt !important; }
+  .cover { max-width: 70% !important; margin-inline: 0 !important; }
+  .timeline .readout { display: none !important; }
+  .prose a { text-decoration: none; }
+  .prose a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.8em; word-break: break-all; }
+  h1, h2, h3 { break-after: avoid; }
+  figure, blockquote, .pull-quote, .callout, .ai-box, table { break-inside: avoid; }
+  .site-footer { margin-top: 12pt; }
+}

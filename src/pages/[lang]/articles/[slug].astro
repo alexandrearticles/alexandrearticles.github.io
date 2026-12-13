@@ -1,0 +1,134 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import FlightStrip from '../../../components/FlightStrip.astro';
+import FlightDeck from '../../../components/FlightDeck.astro';
+import Figure from '../../../components/mdx/Figure.astro';
+import AiBox from '../../../components/mdx/AiBox.astro';
+import SourceList from '../../../components/mdx/SourceList.astro';
+import { mdxComponents } from '../../../components/mdx';
+import { SITE } from '../../../site.config';
+import { t } from '../../../i18n/ui';
+import { getArticles, findTranslation, flightNumber, formatDate, isoDate, type Article } from '../../../lib/articles';
+import { articleUrl, home, url } from '../../../lib/urls';
+import { display } from '../../../lib/text';
+import '../../../styles/prose.css';
+
+export async function getStaticPaths() {
+  const all = await getArticles();
+  return all.map((entry) => ({ params: { lang: entry.data.lang, slug: entry.id }, props: { entry, all } }));
+}
+
+const { entry, all } = Astro.props as { entry: Article; all: Article[] };
+const d = entry.data;
+const lang = d.lang;
+const translation = findTranslation(entry, all);
+const { Content } = await render(entry);
+const ogImage = url(`og/${lang}/${entry.id}.png`);
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': d.format === 'analysis' ? 'AnalysisNewsArticle' : 'Article',
+  headline: d.title,
+  ...(d.subtitle ? { alternativeHeadline: d.subtitle } : {}),
+  description: d.summary,
+  datePublished: d.date.toISOString(),
+  inLanguage: lang === 'fr' ? 'fr-FR' : 'en-GB',
+  author: { '@type': 'Person', name: SITE.author },
+  publisher: { '@type': 'Person', name: SITE.author },
+  image: new URL(ogImage, Astro.site).href,
+  mainEntityOfPage: new URL(articleUrl(lang, entry.id), Astro.site).href,
+  ...(d.sources.length ? { citation: d.sources.map((s) => s.url) } : {}),
+};
+const alternates = {
+  [lang]: articleUrl(lang, entry.id),
+  ...(translation ? { [translation.data.lang]: articleUrl(translation.data.lang, translation.id) } : {}),
+};
+---
+<BaseLayout lang={lang} title={d.title} description={d.summary} alternates={alternates} compact ogType="article" ogImage={ogImage}>
+  <Fragment slot="head">
+    <meta property="article:published_time" content={d.date.toISOString()} />
+    <meta property="article:author" content={SITE.author} />
+    <meta property="article:section" content={t(lang, `segment.${d.segment}`)} />
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </Fragment>
+  <FlightDeck title={d.title} flight={flightNumber(entry, all)} lang={lang} />
+  <article class="article wrap">
+    <header class="article-head">
+      {d.draft && <p class="tag-signal">{t(lang, 'article.draft')}</p>}
+      <FlightStrip entry={entry} flight={flightNumber(entry, all)} uiLang={lang} />
+      <h1>{display(d.title, lang)}</h1>
+      {d.subtitle && <p class="subtitle">{display(d.subtitle, lang)}</p>}
+      <div class="byline">
+        <p class="label">{t(lang, 'site.by')} {SITE.author} <span aria-hidden="true">/</span> <time datetime={isoDate(d.date)}>{formatDate(d.date, lang)}</time></p>
+        {translation && (
+          <a class="translation label" href={articleUrl(translation.data.lang, translation.id)} hreflang={translation.data.lang} lang={translation.data.lang}>
+            <span class="mono" aria-hidden="true">{lang.toUpperCase()} &rarr; {translation.data.lang.toUpperCase()}</span>
+            {t(lang, 'article.translation')}
+          </a>
+        )}
+      </div>
+    </header>
+
+    <aside class="bottom-line" aria-labelledby="bl-title">
+      <h2 id="bl-title" class="label">{t(lang, 'article.bottomLine')}</h2>
+      <p>{display(d.summary, lang)}</p>
+    </aside>
+
+    {d.cover && (
+      <div class="cover">
+        <Figure src={d.cover.src} alt={d.cover.alt} credit={d.cover.credit} licence={d.cover.licence} licenceUrl={d.cover.licenceUrl} sourceUrl={d.cover.sourceUrl} />
+      </div>
+    )}
+
+    <div class="prose" id="article-body">
+      <Content components={mdxComponents} />
+    </div>
+
+    <footer class="article-foot">
+      <SourceList sources={d.sources} lang={lang} />
+      <AiBox lang={lang} text={d.aiUse} />
+      <p class="views">{t(lang, 'article.views')}</p>
+      <p class="back label no-print"><a href={home(lang)}>{t(lang, 'article.back')}</a></p>
+    </footer>
+  </article>
+</BaseLayout>
+
+<style>
+  .article { padding-top: var(--space-6); }
+  .article-head, .bottom-line, .article-foot { max-width: var(--measure); margin-inline: auto; }
+  .cover { max-width: 60rem; margin: var(--space-6) auto 0; }
+  .article-head .tag-signal { margin-bottom: var(--space-3); }
+  h1 {
+    font-size: var(--step-4);
+    font-variation-settings: 'opsz' 144;
+    letter-spacing: -0.015em;
+    margin-top: var(--space-5);
+  }
+  .subtitle {
+    font-family: var(--font-display);
+    font-size: var(--step-1);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.35;
+    color: var(--ink-muted);
+    margin-top: var(--space-4);
+  }
+  .byline {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--space-3);
+    margin-top: var(--space-5); padding-block: var(--space-2);
+    border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+  }
+  .byline p { font-weight: 500; }
+  .translation {
+    display: inline-flex; gap: 0.7em; align-items: center;
+    border: 1px solid var(--rule); padding: 0.4em 0.8em; text-decoration: none; min-height: 2.25rem;
+  }
+  .translation:hover { background: var(--ink); color: var(--paper); }
+  .bottom-line { margin-top: var(--space-5); padding: var(--space-4) 0; border-bottom: 4px double var(--rule); }
+  .bottom-line h2 { font-family: var(--font-label); font-size: var(--step--2); color: var(--signal); }
+  .bottom-line p { font-family: var(--font-display); font-size: var(--step-1); line-height: 1.4; margin-top: var(--space-2); }
+  .prose { margin-top: var(--space-6); }
+  .article-foot { margin-top: var(--space-8); display: grid; gap: var(--space-7); }
+  .views { font-family: var(--font-display); font-style: italic; text-align: center; padding-top: var(--space-4); border-top: 1px solid var(--rule-soft); }
+  .back { text-align: center; }
+</style>

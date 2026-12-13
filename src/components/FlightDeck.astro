@@ -1,0 +1,90 @@
+---
+// Article page only: a fixed band at the top of the screen.
+// The flight-path line shows reading progress at all times. Once the headline has
+// scrolled away, a mini header slides down with the site name, flight number and title.
+// It repeats what is already on the page, so it is hidden from screen readers.
+import { SITE } from '../site.config';
+interface Props { title: string; flight: string; lang: string }
+const { title, flight, lang } = Astro.props;
+---
+<div class="flightdeck" data-flightdeck aria-hidden="true">
+  <div class="mini wrap">
+    <span class="mini-name">{SITE.name}</span>
+    <span class="mini-flight mono">{flight}</span>
+    <span class="mini-title" lang={lang}>{title}</span>
+  </div>
+  <div class="path">
+    <div class="path-line"></div>
+    <div class="path-done"></div>
+    <svg class="path-plane" viewBox="0 0 400 400">
+      <g fill="currentColor" transform="rotate(90 200 200)">
+        <path d="M212 158 L384 240 L386 252 L374 254 L330 248 L212 222 Z" />
+        <path d="M188 158 L16 240 L14 252 L26 254 L70 248 L188 222 Z" />
+        <path d="M211 306 L284 343 L285 354 L211 340 Z" />
+        <path d="M189 306 L116 343 L115 354 L189 340 Z" />
+        <path d="M200 30 C210 30 214 52 214 84 L214 322 C214 342 208 360 200 368 C192 360 186 342 186 322 L186 84 C186 52 190 30 200 30 Z" />
+      </g>
+    </svg>
+  </div>
+</div>
+
+<script>
+  const deck = document.querySelector<HTMLElement>('[data-flightdeck]');
+  const body = document.getElementById('article-body');
+  const head = document.querySelector('.article-head h1');
+  if (deck && body) {
+    let queued = false;
+    const update = () => {
+      queued = false;
+      const r = body.getBoundingClientRect();
+      const total = r.height - window.innerHeight * 0.6;
+      const p = Math.min(1, Math.max(0, -r.top / Math.max(1, total)));
+      deck.style.setProperty('--p', p.toFixed(4));
+    };
+    const onScroll = () => {
+      if (!queued) { queued = true; requestAnimationFrame(update); }
+    };
+    addEventListener('scroll', onScroll, { passive: true });
+    addEventListener('resize', onScroll);
+    update();
+    if (head) {
+      new IntersectionObserver(([e]) => deck.classList.toggle('is-open', !e.isIntersecting && e.boundingClientRect.top < 0)).observe(head);
+    }
+  }
+</script>
+
+<style>
+  .flightdeck {
+    --p: 0;
+    --band: 3.1rem;
+    position: fixed; inset: 0 0 auto 0; z-index: 50;
+    pointer-events: none;
+    transform: translateY(calc(-1 * var(--band)));
+    transition: transform 0.25s ease;
+  }
+  .flightdeck.is-open { transform: none; }
+  .mini {
+    height: var(--band);
+    display: flex; align-items: center; gap: var(--space-4);
+    background: var(--paper);
+    box-shadow: 0 0 0 100vmax var(--paper);
+    clip-path: inset(0 -100vmax);
+    border-bottom: var(--rule-w) solid var(--rule);
+    white-space: nowrap; overflow: hidden;
+  }
+  .mini-name { font-family: var(--font-display); font-weight: 700; font-size: var(--step-0); }
+  .mini-flight { font-size: var(--step--2); background: var(--ink); color: var(--paper); padding: 0.15em 0.5em; }
+  .mini-title { font-family: var(--font-display); font-style: italic; font-size: var(--step--1); overflow: hidden; text-overflow: ellipsis; color: var(--ink-muted); }
+  @media (max-width: 40rem) { .mini-name { display: none; } }
+  .path { position: relative; height: 14px; }
+  .path-line, .path-done { position: absolute; left: 0; top: 6px; height: 0; }
+  .path-line { right: 0; border-top: 1.5px dashed var(--rule-soft); }
+  .path-done { width: calc(var(--p) * 100%); border-top: 2px solid var(--signal); }
+  .path-plane {
+    position: absolute; top: -2px; width: 18px; height: 18px;
+    left: clamp(0px, calc(var(--p) * 100% - 9px), calc(100% - 18px));
+    color: var(--signal);
+  }
+  @media (prefers-reduced-motion: reduce) { .flightdeck { transition: none; } }
+  :global(body:has([data-flightdeck]) .masthead) { padding-top: 1.25rem; }
+</style>

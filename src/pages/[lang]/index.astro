@@ -1,0 +1,96 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import FlightStrip from '../../components/FlightStrip.astro';
+import DeparturesBoard from '../../components/DeparturesBoard.astro';
+import HeroChart from '../../components/HeroChart.astro';
+import { SITE } from '../../site.config';
+import { t, LANGS, type Lang } from '../../i18n/ui';
+import { getArticles, findTranslation, flightNumber } from '../../lib/articles';
+import { articleUrl, home, archive } from '../../lib/urls';
+import { display } from '../../lib/text';
+
+export function getStaticPaths() {
+  return LANGS.map((lang) => ({ params: { lang } }));
+}
+const lang = Astro.params.lang as Lang;
+const all = await getArticles();
+// Show each piece once: in this language if a translation exists, otherwise in its own language.
+const items = all.filter((a) => a.data.lang === lang || !findTranslation(a, all));
+const lead = items.find((a) => a.data.lang === lang) ?? items[0];
+const rest = items.filter((a) => a !== lead);
+const alternates = Object.fromEntries(LANGS.map((l) => [l, home(l)]));
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: SITE.name,
+  inLanguage: lang === 'fr' ? 'fr-FR' : 'en-GB',
+  url: new URL(home(lang), Astro.site).href,
+  author: { '@type': 'Person', name: SITE.author },
+};
+---
+<BaseLayout lang={lang} description={`${t(lang, 'site.tagline')}, ${t(lang, 'site.by')} ${SITE.author}.`} alternates={alternates}>
+  <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  <div class="wrap">
+    <section class="lead" aria-labelledby="lead-title">
+      <div class="lead-text">
+        <p class="section-kicker label">{t(lang, 'home.lead')}</p>
+        {lead ? (
+          <>
+            <FlightStrip entry={lead} flight={flightNumber(lead, all)} uiLang={lang} />
+            <h1 id="lead-title" lang={lead.data.lang}>
+              <a href={articleUrl(lead.data.lang, lead.id)}>{display(lead.data.title, lead.data.lang)}</a>
+            </h1>
+            {lead.data.subtitle && <p class="subtitle" lang={lead.data.lang}>{display(lead.data.subtitle, lead.data.lang)}</p>}
+            <div class="bottom-line">
+              <p class="label">{t(lang, 'article.bottomLine')}</p>
+              <p lang={lead.data.lang}>{display(lead.data.summary, lead.data.lang)}</p>
+            </div>
+          </>
+        ) : (
+          <h1 id="lead-title">{t(lang, 'home.empty')}</h1>
+        )}
+      </div>
+      <div class="lead-art">
+        <HeroChart />
+      </div>
+    </section>
+
+    {rest.length > 0 && (
+      <section class="departures" aria-labelledby="dep-title">
+        <div class="section-flag">
+          <h2 id="dep-title">{t(lang, 'home.departures')}</h2>
+          <p>{t(lang, 'home.departures.note')}</p>
+        </div>
+        <DeparturesBoard items={rest} all={all} uiLang={lang} />
+        <p class="more label"><a href={archive(lang)}>{t(lang, 'home.allArchive')}</a></p>
+      </section>
+    )}
+  </div>
+</BaseLayout>
+
+<style>
+  .lead {
+    display: grid;
+    gap: var(--space-6);
+    padding-block: var(--space-6) var(--space-7);
+  }
+  @media (min-width: 56rem) {
+    .lead { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+  }
+  .section-kicker { color: var(--signal); margin-bottom: var(--space-3); }
+  h1 {
+    font-size: var(--step-4);
+    font-variation-settings: 'opsz' 144;
+    letter-spacing: -0.015em;
+    margin-top: var(--space-5);
+  }
+  h1 a { text-decoration: none; }
+  h1 a:hover { text-decoration: underline; text-decoration-thickness: 2px; }
+  .subtitle { font-family: var(--font-display); font-style: italic; font-size: var(--step-1); color: var(--ink-muted); margin-top: var(--space-4); line-height: 1.35; }
+  .bottom-line { margin-top: var(--space-5); padding-top: var(--space-3); border-top: 1px solid var(--rule); max-width: var(--measure); }
+  .bottom-line .label { color: var(--signal); }
+  .bottom-line p + p { margin-top: var(--space-2); line-height: 1.55; }
+  .departures { margin-top: var(--space-4); }
+  .more { margin-top: var(--space-4); text-align: right; }
+  .more a { display: inline-block; padding-block: 0.4em; }
+</style>

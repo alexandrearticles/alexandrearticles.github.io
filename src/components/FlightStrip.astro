@@ -1,0 +1,57 @@
+---
+// Article metadata laid out like an air traffic control flight strip.
+import { t, type Lang } from '../i18n/ui';
+import type { Article } from '../lib/articles';
+import { formatDate, isoDate, flightTime, formatFlightTime } from '../lib/articles';
+
+interface Props { entry: Article; flight: string; uiLang: Lang; size?: 'sm' | 'md' }
+const { entry, flight, uiLang, size = 'md' } = Astro.props;
+const d = entry.data;
+const min = flightTime(entry);
+---
+<dl class:list={['strip', size]}>
+  <div class="cell flight">
+    <dt class="label">{t(uiLang, 'board.flight')}</dt>
+    <dd class="mono">{flight}</dd>
+  </div>
+  <div class="cell">
+    <dt class="label">{t(uiLang, 'strip.segment')}</dt>
+    <dd>{t(uiLang, `segment.${d.segment}`)}</dd>
+  </div>
+  <div class="cell">
+    <dt class="label">{t(uiLang, 'strip.format')}</dt>
+    <dd>{t(uiLang, `format.${d.format}`)}</dd>
+  </div>
+  <div class="cell">
+    <dt class="label">{t(uiLang, 'strip.lang')}</dt>
+    <dd class="mono"><abbr title={t(uiLang, `lang.${d.lang}`)}>{d.lang.toUpperCase()}</abbr></dd>
+  </div>
+  <div class="cell">
+    <dt class="label">{t(uiLang, 'strip.date')}</dt>
+    <dd class="mono"><time datetime={isoDate(d.date)}>{formatDate(d.date, uiLang, 'short')}</time></dd>
+  </div>
+  <div class="cell">
+    <dt class="label">{t(uiLang, 'strip.time')}</dt>
+    <dd class="mono"><span aria-hidden="true">{formatFlightTime(min)}</span><span class="visually-hidden">{min} {t(uiLang, 'strip.min')}</span></dd>
+  </div>
+</dl>
+<style>
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin: 0;
+    border: var(--rule-w) solid var(--rule);
+    background: var(--paper-raised);
+  }
+  @media (min-width: 40rem) { .strip { grid-template-columns: auto repeat(5, minmax(0, 1fr)); } }
+  .cell { padding: 0.35rem 0.7rem 0.45rem; border-right: 1px solid var(--rule-soft); border-bottom: 1px solid var(--rule-soft); min-width: 0; }
+  @media (min-width: 40rem) { .cell { border-bottom: 0; } .cell:last-child { border-right: 0; } }
+  dt { color: var(--ink-muted); font-size: 0.62rem; }
+  dd { margin: 0; font-family: var(--font-label); font-weight: 500; font-size: var(--step--1); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  dd.mono { font-family: var(--font-mono); }
+  abbr { text-decoration: none; }
+  .flight { background: var(--ink); color: var(--paper); }
+  .flight dt { color: inherit; opacity: 0.8; }
+  .flight dd { font-weight: 500; letter-spacing: 0.04em; }
+  .sm .cell { padding: 0.25rem 0.55rem 0.3rem; }
+</style>

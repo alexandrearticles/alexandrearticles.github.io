@@ -1,0 +1,81 @@
+/* Design tokens. Change colours and type here. */
+:root {
+  /* Paper and ink */
+  --paper: #f6f2e9;
+  --paper-deep: #ece5d6;
+  --paper-raised: #fbf8f2;
+  --ink: #13213c;
+  --ink-muted: #46536b;
+  --rule: #13213c;
+  --rule-soft: #c9c0ad;
+  --grid: #d9d0bd;
+  /* Signal orange: used sparingly, like a "remove before flight" tag */
+  --signal: #b93a0b;
+  --signal-ink: #fffaf3;
+  --focus: #b93a0b;
+
+  /* Type families */
+  --font-display: 'Fraunces Variable', 'Iowan Old Style', Georgia, serif;
+  --font-body: 'Source Serif 4 Variable', 'Iowan Old Style', Georgia, serif;
+  --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+  --font-label: 'IBM Plex Sans Condensed', 'Arial Narrow', sans-serif;
+
+  /* Type scale (fluid) */
+  --step--2: 0.72rem;
+  --step--1: 0.84rem;
+  --step-0: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-1: clamp(1.25rem, 1.15rem + 0.45vw, 1.5rem);
+  --step-2: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  --step-3: clamp(1.9rem, 1.55rem + 1.6vw, 2.9rem);
+  --step-4: clamp(2.3rem, 1.7rem + 2.8vw, 4.2rem);
+  --step-5: clamp(2.6rem, 1.5rem + 5vw, 6rem);
+
+  /* Spacing */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-7: 3rem;
+  --space-8: 4.5rem;
+
+  --measure: 66ch;
+  --wrap: 76rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --rule-w: 1.5px;
+
+  color-scheme: light;
+}
+
+/* Night flight */
+:root[data-theme='night'] {
+  --paper: #0e1524;
+  --paper-deep: #151f33;
+  --paper-raised: #121b2d;
+  --ink: #ebe4d4;
+  --ink-muted: #a7b0c2;
+  --rule: #ebe4d4;
+  --rule-soft: #364258;
+  --grid: #24304a;
+  --signal: #ff8a50;
+  --signal-ink: #0e1524;
+  --focus: #ff8a50;
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='day']) {
+    --paper: #0e1524;
+    --paper-deep: #151f33;
+    --paper-raised: #121b2d;
+    --ink: #ebe4d4;
+    --ink-muted: #a7b0c2;
+    --rule: #ebe4d4;
+    --rule-soft: #364258;
+    --grid: #24304a;
+    --signal: #ff8a50;
+    --signal-ink: #0e1524;
+    --focus: #ff8a50;
+    color-scheme: dark;
+  }
+}
