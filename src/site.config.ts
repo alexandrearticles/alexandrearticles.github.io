@@ -1,5 +1,8 @@
 // One place for the site's identity. Change the name here and it changes everywhere.
 export const SITE = {
+  // true: the published site shows only a "Site en préparation / Coming soon" page, hidden from search engines.
+  // false: the full site is published. Commit the change and the site updates in a few minutes.
+  comingSoon: true,
   name: 'Alexandre’s Flight Log',
   author: 'Alexandre Chanoux',
   defaultLang: 'fr' as const,

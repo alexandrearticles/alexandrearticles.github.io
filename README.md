@@ -289,6 +289,14 @@ otherwise in its original language, marked FR or EN.
 
 ---
 
+### Hide the site while it is not ready
+
+In `src/site.config.ts`, `comingSoon: true` publishes only a "Site en préparation / Coming soon" page,
+at every address, hidden from search engines. Set it to `comingSoon: false` and commit to publish the full site.
+Note: the GitHub repository itself stays public, so the texts can still be read on github.com.
+
+---
+
 ## 9. First deployment on GitHub Pages (once)
 
 Do these steps in this order.
