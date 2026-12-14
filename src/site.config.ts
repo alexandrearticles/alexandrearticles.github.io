@@ -2,7 +2,7 @@
 export const SITE = {
   // true: the published site shows only a "Site en préparation / Coming soon" page, hidden from search engines.
   // false: the full site is published. Commit the change and the site updates in a few minutes.
-  comingSoon: true,
+  comingSoon: false,
   name: 'Alexandre’s Flight Log',
   author: 'Alexandre Chanoux',
   defaultLang: 'fr' as const,
