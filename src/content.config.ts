@@ -20,6 +20,7 @@ const articles = defineCollection({
         .object({
           src: image(),
           alt: z.string().min(1, 'cover.alt is required'),
+          caption: z.string().optional(),
           credit: z.string().min(1, 'cover.credit is required'),
           licence: z.enum(LICENCES),
           licenceUrl: z.url().optional(),

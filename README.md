@@ -92,6 +92,7 @@ summary: "The bottom line, in one or two sentences. Shown on the front page and 
 cover:
   src: ../../assets/my-article/cover.jpg
   alt: "Describe what the image shows, for blind readers"
+  caption: "Short label, for example the aircraft type"
   credit: "Name of the photographer or source"
   licence: "CC BY 4.0"
   sourceUrl: "https://link-to-the-original-image"
@@ -117,7 +118,7 @@ draft: false
 | `segment` | yes | `civil-aviation`, `defence`, `space` or `other`. |
 | `format` | yes | `article`, `analysis` or `newsletter`. |
 | `summary` | yes | The bottom line. Shown on cards, under "L’essentiel / Bottom line", and in LinkedIn previews. It is always shown in full on the front page, never cut, whatever its length. |
-| `cover` | no | A main image. Delete the whole block if you do not use one. `alt`, `credit` and `licence` are required when it is there. |
+| `cover` | no | The main photo. Shown at the top of the article, in the dark photo panel of the front page when the article is the lead, as a thumbnail in the departures board and archive, and in the LinkedIn preview image. Delete the whole block if you do not use one. `alt`, `credit` and `licence` are required when it is there; `caption` is optional. |
 | `sources` | no | Your references. `type` is `primary` (official documents, data, filings) or `secondary` (press, analysis). Shown at the end of the article. |
 | `aiUse` | yes | The text of the "Methodology and AI use" box at the end of the article. |
 | `draft` | no | `true` hides the article from the public site. `false` publishes it. |
@@ -247,7 +248,11 @@ Do not use manufacturer logos (Airbus, Boeing...) or the ESSEC logo.
 Accepted values for `licence`:
 
 `CC0`, `Public domain`, `CC BY 2.0`, `CC BY 3.0`, `CC BY 4.0`, `CC BY-SA 2.0`, `CC BY-SA 3.0`,
-`CC BY-SA 4.0`, `Pixabay Content License`, `AI-generated`, `Own work`, `Used with permission`, `Other`.
+`CC BY-SA 4.0`, `Pixabay Content License`, `Wikimedia Commons`, `AI-generated`, `Own work`, `Used with permission`, `Other`.
+
+For a photo from Wikimedia Commons, you can write `credit="Wikimedia Commons" licence="Wikimedia Commons"`:
+only "Wikimedia Commons" is shown under the photo. Note that most Commons licences (CC BY, CC BY-SA) ask for the
+photographer's name; adding it in `credit` (for example `credit="Jane Doe / Wikimedia Commons"`) is the safest option.
 
 For `AI-generated`, put the tool in `credit` (for example `credit="Generated with Gemini"`).
 

@@ -9,6 +9,8 @@ export const LICENCES = [
   'CC BY-SA 3.0',
   'CC BY-SA 4.0',
   'Pixabay Content License',
+  // Free licence as stated on the file's Wikimedia Commons page. Shown as "Wikimedia Commons".
+  'Wikimedia Commons',
   'AI-generated',
   'Own work',
   'Used with permission',

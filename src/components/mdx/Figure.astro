@@ -16,6 +16,8 @@ interface Props {
   wide?: boolean;
   /** small: about half the text width, centred */
   size?: 'small';
+  /** Load immediately (cover image at the top of a page). Other figures load lazily. */
+  eager?: boolean;
 }
 const p = Astro.props;
 // An image whose credit is still "TO FILL" is never published: on the live site it is
@@ -41,14 +43,18 @@ if (hidden) {
 const licenceHref = p.licenceUrl ?? LICENCE_URL[p.licence as Licence];
 ---
 {img && (<figure class:list={['figure', { wide: p.wide, small: p.size === 'small' }]}>
-  <Image src={img} alt={p.alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" loading="lazy" decoding="async" />
+  <Image src={img} alt={p.alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" loading={p.eager ? 'eager' : 'lazy'} fetchpriority={p.eager ? 'high' : undefined} decoding="async" />
   <figcaption>
     {p.caption && <span class="caption">{p.caption}</span>}
     {pending && <span class="tag-signal">Credit missing (draft preview only)</span>}
     <span class="credit label">
       {p.sourceUrl ? <a href={p.sourceUrl}>{p.credit}</a> : p.credit}
-      <span aria-hidden="true"> / </span>
-      {licenceHref ? <a href={licenceHref} rel="license">{p.licence}</a> : p.licence}
+      {p.licence !== p.credit && (
+        <>
+          <span aria-hidden="true"> / </span>
+          {licenceHref ? <a href={licenceHref} rel="license">{p.licence}</a> : p.licence}
+        </>
+      )}
     </span>
   </figcaption>
 </figure>)}

@@ -69,16 +69,16 @@ const alternates = {
       </div>
     </header>
 
+    {d.cover && (
+      <div class="cover">
+        <Figure src={d.cover.src} alt={d.cover.alt} credit={d.cover.credit} licence={d.cover.licence} licenceUrl={d.cover.licenceUrl} caption={d.cover.caption} sourceUrl={d.cover.sourceUrl} eager />
+      </div>
+    )}
+
     <aside class:list={['bottom-line', { long: d.summary.length > 320 }]} aria-labelledby="bl-title">
       <h2 id="bl-title" class="label">{t(lang, 'article.bottomLine')}</h2>
       <p>{display(d.summary, lang)}</p>
     </aside>
-
-    {d.cover && (
-      <div class="cover">
-        <Figure src={d.cover.src} alt={d.cover.alt} credit={d.cover.credit} licence={d.cover.licence} licenceUrl={d.cover.licenceUrl} sourceUrl={d.cover.sourceUrl} />
-      </div>
-    )}
 
     <div class="prose" id="article-body">
       <Content components={mdxComponents} />

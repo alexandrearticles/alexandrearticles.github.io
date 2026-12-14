@@ -1,5 +1,6 @@
 ---
 // Home article list styled as an airport departures board.
+import { Image } from 'astro:assets';
 import { t, type Lang } from '../i18n/ui';
 import type { Article } from '../lib/articles';
 import { flightNumber, flightTime, formatDate, isoDate } from '../lib/articles';
@@ -41,6 +42,10 @@ const searchText = (a: Article) => fold([a.data.title, a.data.subtitle ?? '', a.
             <span class="visually-hidden">{t(uiLang, 'board.flight')} </span><span class="flap">{flightNumber(a, all)}</span>
           </span>
           <span class="title">
+            {a.data.cover && (
+              <Image class="thumb" src={a.data.cover.src} alt={a.data.cover.alt} lang={a.data.lang}
+                widths={[160, 240, 360]} sizes="(min-width: 52rem) 8rem, 6.5rem" loading="lazy" decoding="async" />
+            )}
             <a href={articleUrl(a.data.lang, a.id)} hreflang={a.data.lang} lang={a.data.lang}>{display(a.data.title, a.data.lang)}</a>
             {a.id === newestId && <span class="tag-signal">{t(uiLang, 'board.new')}</span>}
             <span class="summary" lang={a.data.lang}>{display(a.data.summary, a.data.lang)}</span>
@@ -133,6 +138,13 @@ const searchText = (a: Article) => fold([a.data.title, a.data.subtitle ?? '', a.
     line-height: 1.2; text-decoration: none;
   }
   .title a:hover { text-decoration: underline; }
+  /* Thumbnail of the article's cover, floated so the title and bottom line wrap around it. */
+  .title :global(.thumb) {
+    float: right; width: 8rem; aspect-ratio: 4 / 3; object-fit: cover; height: auto;
+    margin: 0.2em 0 var(--space-2) var(--space-4);
+    border: 1px solid var(--rule); background: var(--paper-deep);
+  }
+  @media (max-width: 52rem) { .title :global(.thumb) { width: 6.5rem; } }
   .tag-signal { margin-left: 0.5em; vertical-align: 0.25em; }
   /* Rule: the bottom line is always shown in full, never cut. */
   .summary {

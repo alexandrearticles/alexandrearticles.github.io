@@ -2,7 +2,7 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import FlightStrip from '../../components/FlightStrip.astro';
 import DeparturesBoard from '../../components/DeparturesBoard.astro';
-import HeroChart from '../../components/HeroChart.astro';
+import HeroPhoto from '../../components/HeroPhoto.astro';
 import { SITE } from '../../site.config';
 import { t, LANGS, type Lang } from '../../i18n/ui';
 import { getArticles, findTranslation, flightNumber } from '../../lib/articles';
@@ -50,9 +50,11 @@ const jsonLd = {
           <h1 id="lead-title">{t(lang, 'home.empty')}</h1>
         )}
       </div>
-      <div class="lead-art">
-        <HeroChart />
-      </div>
+      {lead?.data.cover && (
+        <div class="lead-art">
+          <HeroPhoto cover={lead.data.cover} href={articleUrl(lead.data.lang, lead.id)} lang={lead.data.lang} />
+        </div>
+      )}
     </section>
 
     {rest.length > 0 && (
@@ -77,6 +79,8 @@ const jsonLd = {
   @media (min-width: 56rem) {
     .lead { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
   }
+  /* On narrow screens the photo comes first, above the headline. */
+  @media (max-width: 55.99rem) { .lead-art { order: -1; } }
   .section-kicker { color: var(--signal); margin-bottom: var(--space-3); }
   h1 {
     font-size: var(--step-4);
