@@ -32,7 +32,7 @@ const jsonLd = {
   <script slot="head" type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
   <div class="wrap">
     <section class="lead" aria-labelledby="lead-title">
-      <div class="lead-text">
+      <div class="lead-head">
         <p class="section-kicker label">{t(lang, 'home.lead')}</p>
         {lead ? (
           <>
@@ -41,10 +41,6 @@ const jsonLd = {
               <a href={articleUrl(lead.data.lang, lead.id)}>{display(lead.data.title, lead.data.lang)}</a>
             </h1>
             {lead.data.subtitle && <p class="subtitle" lang={lead.data.lang}>{display(lead.data.subtitle, lead.data.lang)}</p>}
-            <div class:list={['bottom-line', { long: lead.data.summary.length > 320 }]}>
-              <p class="label">{t(lang, 'article.bottomLine')}</p>
-              <p lang={lead.data.lang}>{display(lead.data.summary, lead.data.lang)}</p>
-            </div>
           </>
         ) : (
           <h1 id="lead-title">{t(lang, 'home.empty')}</h1>
@@ -53,6 +49,12 @@ const jsonLd = {
       {lead?.data.cover && (
         <div class="lead-art">
           <HeroPhoto cover={lead.data.cover} href={articleUrl(lead.data.lang, lead.id)} lang={lead.data.lang} />
+        </div>
+      )}
+      {lead && (
+        <div class:list={['bottom-line', { long: lead.data.summary.length > 320 }]}>
+          <p class="label">{t(lang, 'article.bottomLine')}</p>
+          <p lang={lead.data.lang}>{display(lead.data.summary, lead.data.lang)}</p>
         </div>
       )}
     </section>
@@ -73,14 +75,22 @@ const jsonLd = {
 <style>
   .lead {
     display: grid;
-    gap: var(--space-6);
+    column-gap: var(--space-6);
     padding-block: var(--space-6) var(--space-7);
   }
+  /* Wide screens: the photo sits beside the kicker, flight strip and headline,
+     centred on them; the bottom line runs below in the left column. */
   @media (min-width: 56rem) {
-    .lead { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); align-items: start; }
+    .lead {
+      grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+      grid-template-areas: 'head art' 'bl .';
+    }
+    .lead-head { grid-area: head; align-self: center; }
+    .lead-art { grid-area: art; align-self: center; }
+    .bottom-line { grid-area: bl; }
   }
-  /* On narrow screens the photo comes first, above the headline. */
-  @media (max-width: 55.99rem) { .lead-art { order: -1; } }
+  /* Narrow screens: the photo comes first, above the headline. */
+  @media (max-width: 55.99rem) { .lead-art { order: -1; margin-bottom: var(--space-6); } }
   .section-kicker { color: var(--signal); margin-bottom: var(--space-3); }
   h1 {
     font-size: var(--step-4);
