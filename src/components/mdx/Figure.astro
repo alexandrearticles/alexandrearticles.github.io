@@ -41,6 +41,10 @@ if (hidden) {
   img = p.src;
 }
 const licenceHref = p.licenceUrl ?? LICENCE_URL[p.licence as Licence];
+// Licence names shown in French on French pages (display only; the stored value stays the same).
+const LICENCE_FR: Partial<Record<string, string>> = { 'AI-generated': 'Générée par IA', 'Public domain': 'Domaine public', 'Own work': 'Œuvre personnelle', 'Used with permission': 'Utilisée avec autorisation' };
+const isFr = /\/fr\//.test(Astro.url.pathname);
+const licenceLabel = (isFr && LICENCE_FR[p.licence]) || p.licence;
 ---
 {img && (<figure class:list={['figure', { wide: p.wide, small: p.size === 'small' }]}>
   <Image src={img} alt={p.alt} widths={[480, 800, 1200, 1600]} sizes="(min-width: 60rem) 60rem, 100vw" loading={p.eager ? 'eager' : 'lazy'} fetchpriority={p.eager ? 'high' : undefined} decoding="async" />
@@ -52,7 +56,7 @@ const licenceHref = p.licenceUrl ?? LICENCE_URL[p.licence as Licence];
       {p.licence !== p.credit && (
         <>
           <span aria-hidden="true"> / </span>
-          {licenceHref ? <a href={licenceHref} rel="license">{p.licence}</a> : p.licence}
+          {licenceHref ? <a href={licenceHref} rel="license">{licenceLabel}</a> : licenceLabel}
         </>
       )}
     </span>
