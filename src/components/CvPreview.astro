@@ -13,6 +13,8 @@ const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/cv/previ
 const pages = Object.keys(files).sort().map((k) => files[k].default);
 // Full-size version, opened by a click (sharp enough to zoom in on a phone).
 const full = await Promise.all(pages.map((src) => getImage({ src, format: 'webp', quality: 90 })));
+// Width of the CV on the About page: full width when stacked, the right-hand column from 62rem.
+const sizes = '(min-width: 81rem) 41rem, (min-width: 62rem) calc(55.6vw - 4.4rem), 92vw';
 const label = (n: number) =>
   t(lang, 'cv.page').replace('{author}', SITE.author).replace('{n}', String(n)).replace('{total}', String(pages.length));
 ---
@@ -26,7 +28,7 @@ const label = (n: number) =>
             src={src}
             alt={label(i + 1)}
             widths={[480, 640, 800, 1200, 1600]}
-            sizes="(min-width: 52rem) 50rem, calc(100vw - 2.5rem)"
+            sizes={sizes}
             quality={90}
             loading={i === 0 ? 'eager' : 'lazy'}
             fetchpriority={i === 0 ? 'high' : undefined}
@@ -39,7 +41,7 @@ const label = (n: number) =>
   </section>
 )}
 <style>
-  .cv-preview { max-width: min(100%, 50rem); margin: var(--space-7) auto 0; }
+  .cv-preview { margin-top: var(--space-7); }
   h2 {
     font-family: var(--font-label); font-size: var(--step--1);
     border-top: 4px double var(--rule); border-bottom: 1px solid var(--rule);

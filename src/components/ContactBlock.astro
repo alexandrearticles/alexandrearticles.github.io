@@ -38,7 +38,8 @@ const linkedinHandle = c.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\
   )}
 </section>
 <style>
-  .contact { max-width: var(--measure); margin: var(--space-7) auto 0; }
+  /* Rows follow the block's own width, so a narrow column stacks them too. */
+  .contact { max-width: var(--measure); margin: var(--space-7) auto 0; container-type: inline-size; }
   h2 {
     font-family: var(--font-label); font-size: var(--step--1);
     border-top: 4px double var(--rule); border-bottom: 1px solid var(--rule);
@@ -55,5 +56,5 @@ const linkedinHandle = c.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\
     padding: 0.75em 1.1em; min-height: 2.75rem;
   }
   .cv:hover { background: var(--signal); color: var(--signal-ink); }
-  @media (max-width: 30rem) { .row { grid-template-columns: 1fr; gap: 0; } }
+  @container (max-width: 27rem) { .row { grid-template-columns: 1fr; gap: 0; } }
 </style>

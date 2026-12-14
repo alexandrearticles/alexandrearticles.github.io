@@ -15,18 +15,34 @@ const page = await getEntry('pages', `about-${lang}`);
 if (!page) throw new Error(`Missing src/content/pages/about-${lang}.md`);
 const { Content } = await render(page);
 const alternates = Object.fromEntries(LANGS.map((l) => [l, about(l)]));
+// With a CV, wide screens show it on the right of the title, bio and contact details.
+const hasCv = Object.keys(import.meta.glob('/src/assets/cv/preview/page-*.png')).length > 0;
 ---
 <BaseLayout lang={lang} title={page.data.title} description={page.data.description} alternates={alternates}>
-  <div class="wrap about">
-    <h1>{page.data.title}</h1>
-    <div class="prose"><Content /></div>
-    <ContactBlock lang={lang} />
+  <div class:list={['wrap', 'about', { 'with-cv': hasCv }]}>
+    <div class="about-main">
+      <h1>{page.data.title}</h1>
+      <div class="prose"><Content /></div>
+      <ContactBlock lang={lang} />
+    </div>
     <CvPreview lang={lang} />
   </div>
 </BaseLayout>
 <style>
   .about { padding-top: var(--space-6); }
-  h1 { max-width: var(--measure); margin: 0 auto var(--space-6); font-size: var(--step-4); }
+  h1 { margin: 0 0 var(--space-6); font-size: var(--step-4); }
+  /* Title, bio and contact details on the left. */
+  .about :global(.prose), .about :global(.contact) { margin-inline: 0; }
+  /* Wide screens: the CV on the right, starting level with the title. */
+  @media (min-width: 62rem) {
+    .about.with-cv {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      column-gap: var(--space-7);
+      align-items: start;
+    }
+    .about.with-cv :global(.cv-preview) { margin: 0; }
+  }
   /* No drop cap on the About page (the bio is short, and a placeholder would render as a giant "["). */
   .about :global(.prose > p:first-of-type::first-letter) { all: unset; }
 </style>
