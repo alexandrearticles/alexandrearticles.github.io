@@ -1,7 +1,7 @@
 ---
 import { SITE } from '../site.config';
 import { t, type Lang } from '../i18n/ui';
-import { url, about } from '../lib/urls';
+import { about } from '../lib/urls';
 const { lang } = Astro.props as { lang: Lang };
 const year = new Date().getFullYear();
 ---
@@ -14,7 +14,6 @@ const year = new Date().getFullYear();
       <ul class="links label">
         <li><a href={SITE.contact.linkedin} rel="me">{t(lang, 'contact.linkedin')}</a></li>
         <li><a href={`mailto:${SITE.contact.email}`}>{t(lang, 'contact.email')}</a></li>
-        <li><a href={url(`${lang}/rss.xml`)}>{t(lang, 'footer.rss')}</a></li>
         <li><a href={about(lang)}>{t(lang, 'nav.about')}</a></li>
       </ul>
     </div>
