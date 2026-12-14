@@ -116,7 +116,7 @@ draft: false
 | `translationOf` | no | The file name (without `.md`) of the same article in the other language. See section 7. |
 | `segment` | yes | `civil-aviation`, `defence`, `space` or `other`. |
 | `format` | yes | `article`, `analysis` or `newsletter`. |
-| `summary` | yes | The bottom line. Shown on cards, under "L’essentiel / Bottom line", and in LinkedIn previews. |
+| `summary` | yes | The bottom line. Shown on cards, under "L’essentiel / Bottom line", and in LinkedIn previews. It is always shown in full on the front page, never cut, whatever its length. |
 | `cover` | no | A main image. Delete the whole block if you do not use one. `alt`, `credit` and `licence` are required when it is there. |
 | `sources` | no | Your references. `type` is `primary` (official documents, data, filings) or `secondary` (press, analysis). Shown at the end of the article. |
 | `aiUse` | yes | The text of the "Methodology and AI use" box at the end of the article. |

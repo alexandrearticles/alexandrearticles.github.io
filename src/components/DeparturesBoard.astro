@@ -134,9 +134,9 @@ const searchText = (a: Article) => fold([a.data.title, a.data.subtitle ?? '', a.
   }
   .title a:hover { text-decoration: underline; }
   .tag-signal { margin-left: 0.5em; vertical-align: 0.25em; }
-  /* Long summaries are cut after three lines on the board (display only; the full text is on the article page). */
+  /* Rule: the bottom line is always shown in full, never cut. */
   .summary {
-    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden;
+    display: block;
     margin-top: 0.3em; color: var(--ink-muted); font-size: var(--step--1); line-height: 1.45;
   }
   .format { color: var(--ink-muted); }
