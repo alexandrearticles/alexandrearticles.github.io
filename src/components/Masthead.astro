@@ -40,7 +40,7 @@ const nav = [
       <p class="tagline">
         <span>{t(lang, 'site.tagline')}</span>
         <span class="sep" aria-hidden="true">/</span>
-        <span>{t(lang, 'site.by')} {SITE.author}</span>
+        <span>{t(lang, 'site.by')} <span class="author">{SITE.author}</span></span>
       </p>
     )}
     <hr class="rule-double" />
@@ -99,7 +99,7 @@ const nav = [
     .tagline { flex-direction: column; letter-spacing: 0.1em; }
     .tagline .sep { display: none; }
   }
-  .sep { color: var(--signal); }
+  .sep, .author { color: var(--signal); }
   .navbar { display: flex; align-items: center; justify-content: space-between; gap: var(--space-4); padding-block: var(--space-1); }
   .navbar ul { list-style: none; display: flex; flex-wrap: wrap; gap: 0 clamp(0.9rem, 3vw, 1.5rem); margin: 0; padding: 0; }
   .navbar a {
