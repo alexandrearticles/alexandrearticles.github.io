@@ -2,6 +2,7 @@
 import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import ContactBlock from '../../components/ContactBlock.astro';
+import CvPreview from '../../components/CvPreview.astro';
 import { LANGS, type Lang } from '../../i18n/ui';
 import { about } from '../../lib/urls';
 import '../../styles/prose.css';
@@ -20,6 +21,7 @@ const alternates = Object.fromEntries(LANGS.map((l) => [l, about(l)]));
     <h1>{page.data.title}</h1>
     <div class="prose"><Content /></div>
     <ContactBlock lang={lang} />
+    <CvPreview lang={lang} />
   </div>
 </BaseLayout>
 <style>

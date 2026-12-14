@@ -89,6 +89,9 @@ const fr = {
   'contact.email': 'E-mail',
   'contact.phone': 'Téléphone',
   'contact.cv': 'Télécharger mon CV (PDF)',
+  'cv.title': 'CV',
+  'cv.page': 'CV d’{author}, page {n} sur {total}',
+  'cv.full': 'Voir en grand',
   '404.title': 'Hors de la carte',
   '404.text': 'Cette page n’existe pas ou a été déplacée.',
 } as const;
@@ -169,6 +172,9 @@ const en: Record<Key, string> = {
   'contact.email': 'Email',
   'contact.phone': 'Phone',
   'contact.cv': 'Download my CV (PDF)',
+  'cv.title': 'CV',
+  'cv.page': 'CV of {author}, page {n} of {total}',
+  'cv.full': 'View full size',
   '404.title': 'Off the chart',
   '404.text': 'This page does not exist or has moved.',
 };

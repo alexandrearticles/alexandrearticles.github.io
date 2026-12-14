@@ -290,7 +290,9 @@ otherwise in its original language, marked FR or EN.
 - **Contact details** (LinkedIn, email) are in `src/site.config.ts`, under `contact`. They appear on the About page
   and in the footer. A phone number is optional: uncomment the `phone` line there to show it on the About page.
 - **CV:** put your CV as one PDF file in `src/assets/cv/` (for example `CV-Alexandre-Chanoux.pdf`).
-  The "Download my CV" button appears on the About page as soon as the file is there. To update it, replace the file.
+  As soon as the file is there, the About page shows the CV as an image (one per page, readable without
+  downloading, with a "View full size" link) and a "Download my CV" button. The image is made from the PDF
+  automatically at each build, so to update the CV you only replace the PDF. Keep a single PDF in that folder.
 
 ---
 

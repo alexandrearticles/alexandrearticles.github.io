@@ -3,3 +3,5 @@ dist/
 .astro/
 .DS_Store
 *.log
+# made from the CV PDF at each build (scripts/cv-preview.mjs)
+src/assets/cv/preview/

@@ -1,0 +1,63 @@
+---
+// The CV shown as an image of each page, so it can be read on the page without downloading it.
+// The images are made from the PDF in src/assets/cv/ by scripts/cv-preview.mjs before each build.
+// The first page is the main image of the About page, so it loads right away; other pages load lazily.
+import { Image, getImage } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import { SITE } from '../site.config';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const files = import.meta.glob<{ default: ImageMetadata }>('/src/assets/cv/preview/page-*.png', { eager: true });
+const pages = Object.keys(files).sort().map((k) => files[k].default);
+// Full-size version, opened by a click (sharp enough to zoom in on a phone).
+const full = await Promise.all(pages.map((src) => getImage({ src, format: 'webp', quality: 90 })));
+const label = (n: number) =>
+  t(lang, 'cv.page').replace('{author}', SITE.author).replace('{n}', String(n)).replace('{total}', String(pages.length));
+---
+{pages.length > 0 && (
+  <section class="cv-preview" aria-labelledby="cv-title">
+    <h2 id="cv-title" class="label">{t(lang, 'cv.title')}</h2>
+    {pages.map((src, i) => (
+      <figure class="sheet">
+        <a href={full[i].src} class="page" tabindex="-1">
+          <Image
+            src={src}
+            alt={label(i + 1)}
+            widths={[480, 640, 800, 1200, 1600]}
+            sizes="(min-width: 52rem) 50rem, calc(100vw - 2.5rem)"
+            quality={90}
+            loading={i === 0 ? 'eager' : 'lazy'}
+            fetchpriority={i === 0 ? 'high' : undefined}
+            decoding="async"
+          />
+        </a>
+        <figcaption class="label"><a href={full[i].src}>{t(lang, 'cv.full')}</a></figcaption>
+      </figure>
+    ))}
+  </section>
+)}
+<style>
+  .cv-preview { max-width: min(100%, 50rem); margin: var(--space-7) auto 0; }
+  h2 {
+    font-family: var(--font-label); font-size: var(--step--1);
+    border-top: 4px double var(--rule); border-bottom: 1px solid var(--rule);
+    padding-block: var(--space-2); margin-bottom: var(--space-5);
+  }
+  .sheet { margin: 0 0 var(--space-6); }
+  .page { display: block; }
+  /* The page sits on the site like a sheet of paper. */
+  .page :global(img) {
+    display: block; width: 100%; height: auto; background: #fff;
+    border: 1px solid var(--rule-soft);
+    box-shadow: 0 14px 32px -16px rgb(19 33 60 / 0.45);
+  }
+  figcaption { margin-top: var(--space-3); text-align: right; }
+  figcaption a { display: inline-block; padding-block: 0.4em; }
+  /* Night flight: dim the white sheet a little. */
+  :global(:root[data-theme='night']) .page :global(img) { filter: brightness(0.93); }
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='day'])) .page :global(img) { filter: brightness(0.93); }
+  }
+</style>
