@@ -84,6 +84,11 @@ const fr = {
   'timeline.length': 'Longueur',
   'timeline.span': 'Envergure',
   'timeline.scale': 'Échelle',
+  'contact.title': 'Contact',
+  'contact.linkedin': 'LinkedIn',
+  'contact.email': 'E-mail',
+  'contact.phone': 'Téléphone',
+  'contact.cv': 'Télécharger mon CV (PDF)',
   '404.title': 'Hors de la carte',
   '404.text': 'Cette page n’existe pas ou a été déplacée.',
 } as const;
@@ -159,6 +164,11 @@ const en: Record<Key, string> = {
   'timeline.length': 'Length',
   'timeline.span': 'Wingspan',
   'timeline.scale': 'Scale',
+  'contact.title': 'Contact',
+  'contact.linkedin': 'LinkedIn',
+  'contact.email': 'Email',
+  'contact.phone': 'Phone',
+  'contact.cv': 'Download my CV (PDF)',
   '404.title': 'Off the chart',
   '404.text': 'This page does not exist or has moved.',
 };

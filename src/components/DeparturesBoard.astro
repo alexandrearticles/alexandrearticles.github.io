@@ -2,7 +2,7 @@
 // Home article list styled as an airport departures board.
 import { t, type Lang } from '../i18n/ui';
 import type { Article } from '../lib/articles';
-import { flightNumber, flightTime, formatFlightTime, formatDate, isoDate } from '../lib/articles';
+import { flightNumber, flightTime, formatDate, isoDate } from '../lib/articles';
 import { articleUrl } from '../lib/urls';
 import { display } from '../lib/text';
 
@@ -52,8 +52,7 @@ const searchText = (a: Article) => fold([a.data.title, a.data.subtitle ?? '', a.
             <span class="visually-hidden">{t(uiLang, 'board.lang')} </span><span class="flap">{a.data.lang.toUpperCase()}</span>
           </span>
           <span class="time mono r">
-            <span class="visually-hidden">{t(uiLang, 'board.time')} {min} {t(uiLang, 'strip.min')}</span>
-            <span class="flap" aria-hidden="true">{formatFlightTime(min)}</span>
+            <span class="visually-hidden">{t(uiLang, 'board.time')} </span><span class="flap">{min} {t(uiLang, 'strip.min')}</span>
           </span>
         </li>
       );

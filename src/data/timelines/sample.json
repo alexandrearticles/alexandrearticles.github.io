@@ -1,9 +1,0 @@
-{
-  "_comment": "SAMPLE, DELETE ME. Invented placeholder values to test the component. Replace with your own data.",
-  "items": [
-    { "name": "Sample aircraft A", "year": 1960, "length": 30, "wingspan": 28, "note": "Sample note. Replace with your own text." },
-    { "name": "Sample aircraft B", "year": 1975, "length": 46, "wingspan": 44, "note": "Sample note. Replace with your own text." },
-    { "name": "Sample aircraft C", "year": 1990, "length": 64, "wingspan": 60, "note": "Sample note. Replace with your own text." },
-    { "name": "Sample aircraft D", "year": 2010, "length": 38, "wingspan": 36, "note": "Sample note. Replace with your own text." }
-  ]
-}

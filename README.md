@@ -16,7 +16,7 @@ This file explains how to use the site without being a developer.
 5. [Components: figures, pull quotes, callouts, timeline](#5-components-figures-pull-quotes-callouts-timeline)
 6. [Images and licences](#6-images-and-licences)
 7. [Translations](#7-translations)
-8. [Before you go live: delete the samples, fill in About](#8-before-you-go-live-delete-the-samples-fill-in-about)
+8. [About page, contact details and CV](#8-about-page-contact-details-and-cv)
 9. [First deployment on GitHub Pages (once)](#9-first-deployment-on-github-pages-once)
 10. [Working on your computer (optional)](#10-working-on-your-computer-optional)
 11. [When the build fails](#11-when-the-build-fails)
@@ -279,19 +279,13 @@ otherwise in its original language, marked FR or EN.
 
 ---
 
-## 8. Before you go live: delete the samples, fill in About
+## 8. About page, contact details and CV
 
-Delete these sample files (on GitHub: open each file, **...** menu, **Delete file**):
-
-- `src/content/articles/sample-components.mdx`
-- `src/content/articles/exemple-composants.mdx`
-- `src/assets/sample/diagram.svg`
-- `src/data/timelines/sample.json`
-
-Then edit the About page, replacing every `[...]` placeholder:
-
-- `src/content/pages/about-fr.md`
-- `src/content/pages/about-en.md`
+- **Bio:** edit `src/content/pages/about-fr.md` and `src/content/pages/about-en.md` and replace the `[...]` placeholder with your text.
+- **Contact details** (LinkedIn, email) are in `src/site.config.ts`, under `contact`. They appear on the About page
+  and in the footer. A phone number is optional: uncomment the `phone` line there to show it on the About page.
+- **CV:** put your CV as one PDF file in `src/assets/cv/` (for example `CV-Alexandre-Chanoux.pdf`).
+  The "Download my CV" button appears on the About page as soon as the file is there. To update it, replace the file.
 
 ---
 
@@ -395,7 +389,7 @@ The site stays online with the previous version.
 
 | What | Where |
 | --- | --- |
-| Site name, author, masthead station code | `src/site.config.ts` |
+| Site name, author, masthead station code, contact details | `src/site.config.ts` |
 | Colours, fonts, sizes (day and night) | `src/styles/tokens.css` |
 | Interface words in French and English (menus, labels) | `src/i18n/ui.ts` |
 | Favicon | `public/favicon.svg` |

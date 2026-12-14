@@ -29,13 +29,6 @@ export function flightTime(entry: Article): number {
   return Math.max(1, Math.round(words / 230));
 }
 
-/** "0:12" style flight time. */
-export function formatFlightTime(min: number): string {
-  const h = Math.floor(min / 60);
-  const m = String(min % 60).padStart(2, '0');
-  return `${h}:${m}`;
-}
-
 /**
  * Flight number, e.g. "CIV 007": segment code plus the story's position in
  * chronological order across the whole site. A translation shares the number of

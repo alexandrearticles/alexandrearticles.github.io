@@ -33,7 +33,7 @@ const jsonLd = {
   description: d.summary,
   datePublished: d.date.toISOString(),
   inLanguage: lang === 'fr' ? 'fr-FR' : 'en-GB',
-  author: { '@type': 'Person', name: SITE.author },
+  author: { '@type': 'Person', name: SITE.author, sameAs: [SITE.contact.linkedin] },
   publisher: { '@type': 'Person', name: SITE.author },
   image: new URL(ogImage, Astro.site).href,
   mainEntityOfPage: new URL(articleUrl(lang, entry.id), Astro.site).href,

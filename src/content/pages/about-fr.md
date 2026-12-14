@@ -1,13 +1,7 @@
 ---
 title: À propos
 lang: fr
-description: Qui écrit ce site et pourquoi.
+description: Alexandre Chanoux, étudiant en école de commerce, écrit sur l'aviation commerciale, l'espace et la défense.
 ---
 
 [VOTRE BIO ICI]
-
-[VOTRE PARCOURS ICI]
-
-[CE QUE VOUS ÉCRIVEZ ET POURQUOI]
-
-[COMMENT VOUS CONTACTER : lien LinkedIn, adresse e-mail]

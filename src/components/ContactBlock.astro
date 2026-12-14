@@ -1,0 +1,57 @@
+---
+// Contact card on the About page. The CV button appears once a PDF is placed in src/assets/cv/.
+import { SITE } from '../site.config';
+import { t, type Lang } from '../i18n/ui';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const c: typeof SITE.contact & { phone?: string; phoneDisplay?: string } = SITE.contact;
+const cvFiles = import.meta.glob<string>('/src/assets/cv/*.pdf', { query: '?url', import: 'default', eager: true });
+const cvUrl = Object.values(cvFiles)[0];
+const linkedinHandle = c.linkedin.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '');
+---
+<section class="contact" aria-labelledby="contact-title">
+  <h2 id="contact-title" class="label">{t(lang, 'contact.title')}</h2>
+  <dl>
+    <div class="row">
+      <dt class="label">{t(lang, 'contact.linkedin')}</dt>
+      <dd><a href={c.linkedin} rel="me">{linkedinHandle}</a></dd>
+    </div>
+    <div class="row">
+      <dt class="label">{t(lang, 'contact.email')}</dt>
+      <dd><a href={`mailto:${c.email}`}>{c.email}</a></dd>
+    </div>
+    {c.phone && (
+      <div class="row">
+        <dt class="label">{t(lang, 'contact.phone')}</dt>
+        <dd><a href={`tel:${c.phone}`}>{c.phoneDisplay ?? c.phone}</a></dd>
+      </div>
+    )}
+  </dl>
+  {cvUrl && (
+    <a class="cv label" href={cvUrl} download>
+      <svg aria-hidden="true" viewBox="0 0 16 16" width="14" height="14"><path d="M8 1v9m0 0L4.5 6.5M8 10l3.5-3.5M2 13.5h12" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      {t(lang, 'contact.cv')}
+    </a>
+  )}
+</section>
+<style>
+  .contact { max-width: var(--measure); margin: var(--space-7) auto 0; }
+  h2 {
+    font-family: var(--font-label); font-size: var(--step--1);
+    border-top: 4px double var(--rule); border-bottom: 1px solid var(--rule);
+    padding-block: var(--space-2);
+  }
+  dl { margin: 0; }
+  .row { display: grid; grid-template-columns: 8rem 1fr; gap: var(--space-3); padding-block: var(--space-3); border-bottom: 1px solid var(--rule-soft); align-items: baseline; }
+  dt { color: var(--ink-muted); }
+  dd { margin: 0; font-family: var(--font-mono); font-size: var(--step--1); overflow-wrap: anywhere; }
+  dd a { display: inline-block; padding-block: 0.2em; }
+  .cv {
+    display: inline-flex; align-items: center; gap: 0.6em; margin-top: var(--space-5);
+    background: var(--ink); color: var(--paper); text-decoration: none;
+    padding: 0.75em 1.1em; min-height: 2.75rem;
+  }
+  .cv:hover { background: var(--signal); color: var(--signal-ink); }
+  @media (max-width: 30rem) { .row { grid-template-columns: 1fr; gap: 0; } }
+</style>

@@ -2,7 +2,7 @@
 // Article metadata laid out like an air traffic control flight strip.
 import { t, type Lang } from '../i18n/ui';
 import type { Article } from '../lib/articles';
-import { formatDate, isoDate, flightTime, formatFlightTime } from '../lib/articles';
+import { formatDate, isoDate, flightTime } from '../lib/articles';
 
 interface Props { entry: Article; flight: string; uiLang: Lang; size?: 'sm' | 'md' }
 const { entry, flight, uiLang, size = 'md' } = Astro.props;
@@ -32,7 +32,7 @@ const min = flightTime(entry);
   </div>
   <div class="cell">
     <dt class="label">{t(uiLang, 'strip.time')}</dt>
-    <dd class="mono"><span aria-hidden="true">{formatFlightTime(min)}</span><span class="visually-hidden">{min} {t(uiLang, 'strip.min')}</span></dd>
+    <dd class="mono">{min} {t(uiLang, 'strip.min')}</dd>
   </div>
 </dl>
 <style>

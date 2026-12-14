@@ -1,6 +1,7 @@
 ---
 import { getEntry, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import ContactBlock from '../../components/ContactBlock.astro';
 import { LANGS, type Lang } from '../../i18n/ui';
 import { about } from '../../lib/urls';
 import '../../styles/prose.css';
@@ -18,9 +19,12 @@ const alternates = Object.fromEntries(LANGS.map((l) => [l, about(l)]));
   <div class="wrap about">
     <h1>{page.data.title}</h1>
     <div class="prose"><Content /></div>
+    <ContactBlock lang={lang} />
   </div>
 </BaseLayout>
 <style>
   .about { padding-top: var(--space-6); }
   h1 { max-width: var(--measure); margin: 0 auto var(--space-6); font-size: var(--step-4); }
+  /* No drop cap on the About page (the bio is short, and a placeholder would render as a giant "["). */
+  .about :global(.prose > p:first-of-type::first-letter) { all: unset; }
 </style>
